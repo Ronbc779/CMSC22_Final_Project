@@ -1,3 +1,4 @@
+package Seed;
 
 // Here to represent seed type available in shop
 
