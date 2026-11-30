@@ -1,93 +1,67 @@
-//allows plants to receive constant tick updates upon creation 
-interface PlantObserver{
-    void updateGrowth();
-}
-
-/*States of plant:
-    has */ 
-interface PlantStage{
-    boolean fertilize(); 
-    boolean readyToHarvest();
-    
-}
-class Seed implements  PlantStage{
-    public boolean fertilize(){return true;}
-    public boolean readyToHarvest(){return false;}
-}
-class Bud implements  PlantStage{
-    public boolean fertilize(){return false;}
-    public boolean readyToHarvest(){return false;}
-}
-class Sprout implements PlantStage{
-    public boolean fertilize(){return false;}
-    public boolean readyToHarvest(){return false;}
-}
-class Adult implements  PlantStage{
-    public boolean fertilize(){return false;}
-    public boolean readyToHarvest(){return false;}
-}
-class Flowering implements PlantStage{
-    public boolean fertilize(){return false;}
-    public boolean readyToHarvest(){return true;}
-}
-
-//director class to make specific plants
-class PlantCreator{
-    void makeCactus(Plant.Builder b){b.PlantName("Cactus").GrowthTime(0).sellingPrice(0).build();}
-    void makePoppy(Plant.Builder b){b.PlantName("Poppy").GrowthTime(0).sellingPrice(0).build();}
-    void makeRose(Plant.Builder b){b.PlantName("Rose").GrowthTime(0).sellingPrice(0).build();}
-    void makeSunflower(Plant.Builder b){b.PlantName("Sunflower").GrowthTime(0).sellingPrice(0).build();}
-    void makeTulip(Plant.Builder b){b.PlantName("Tulip").GrowthTime(0).sellingPrice(0).build();}
-}
-
-public class Plant {
+public class Plant implements TickObserver{
     private float sellingPrice;
+    private Problem problem;
     private String plantType;
     private PlantStage plantStage = new Seed();
-    private int growthTime, elapsedTime, fertilizerBoost;
-    private boolean isWatered, isFertilized, hasWeedSpray, hasInsecticide, isDead;
+    private int growthTime, needWaterTime, elapsedTime, fertilizerBoost = 100;
+    private boolean isRegrowing, isWatered, isFertilized, hasWeedSpray, hasInsecticide, isDead;
     
     //plant type-specific variables 
     static class Builder{
         Plant plant = new Plant();
-        Builder PlantName(String plantType){
-            plant.plantType = plantType; return this;
-        }
-        Builder GrowthTime(int growthTime){
-            plant.growthTime = growthTime; return this;
-        }
-        Builder sellingPrice(float sellingPrice){
-            plant.sellingPrice = sellingPrice; return this;
-        }
+        Builder PlantName(String plantType){plant.plantType = plantType; return this;}
+        Builder GrowthTime(int growthTime){plant.growthTime = growthTime; return this;}
+        Builder sellingPrice(float sellingPrice){plant.sellingPrice = sellingPrice; return this;}
+        Builder isRegrowing(){plant.isRegrowing = true; return this;}
         Plant build(){return plant;}
+    
     }
+    //getters
     String getName(){return plantType;}
     PlantStage getStage(){return plantStage;}
     boolean isWatered(){return isWatered;} 
     boolean isFertilized(){return isFertilized;}
     boolean isDead(){return isDead;}
-    void getGrowth(){}
+    float getSellPrice(){return sellingPrice;}
+    int getGrowth(){return growthTime;}
     void getProblem(){}
-    void getProblemTimeLeft(){} 
+    void getProblemTimeLeft(){}
+    void getGrowthTimeMs(){}
+    //setters
+    void water(){isWatered = true;} 
+    void WaterDrainPerSecond(){}
     boolean isReady(){
-        if (plantStage.readyToHarvest() == true){
+        if (plantStage instanceof Adult){
             return true;
         }
         return false;
     }
-    float getSellPrice(){return sellingPrice;}
-    void tick(long deltaMs){}
-    void water(){isWatered = true;}
     void setProblem(Problem p){}
-    void cure(){}
-    void boostGrowth(int percent){
-        // ensures such that client can only fertilize while plant is still a seed 
-        if (plantStage.fertilize() == true){
+    Problem cure(){
+        Problem p = problem;
+        problem = null;
+        return p;
+    }
+    
+    // method that proceeds to next stage and resets timer once reaching the required growth time 
+    // todo: add more functionality besides variable update, like updating sprite of plant 
+    void updateStage(){
+        if ((elapsedTime == growthTime) || problem == null){
+            plantStage.nextStage(isRegrowing);
+            elapsedTime = 0;
+        }
+    }
+    // listener method of TickObserver class that updates the elapsed time, taking into account fertilizerBoost percentage  
+    public void update(long deltaMs){
+        elapsedTime += (int) deltaMs * (fertilizerBoost/100);
+    }
+
+    // method that fertilizes plant once iff it is still a seed
+    void boostGrowth(int percent){ 
+        if ((plantStage instanceof Seed) && isFertilized != true ){
             fertilizerBoost = percent;
             isFertilized = true;
         }
         //TODO: pose "error" if attempting to boostGrowth while plant != seed
     }
-    void getGrowthTimeMs(){}
-    void WaterDrainPerSecond(){}
 }
