@@ -31,9 +31,11 @@ public class Main extends JFrame {
 
     private void startGame() {
         Player player = new Player();   // shared by all three windows
+        GameClock clock = new GameClock();
         new GardenWindow(player).setVisible(true);
         new ShopWindow(player).setVisible(true);
         new CustomerWindow(player).setVisible(true);
+        clock.start();
         dispose();                              // close the menu
     }
 
