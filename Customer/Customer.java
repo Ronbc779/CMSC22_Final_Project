@@ -1,3 +1,4 @@
+package Customer;
 
 // Based template for diff. types of customers
 public abstract class Customer {

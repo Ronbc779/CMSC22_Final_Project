@@ -1,3 +1,4 @@
+package Customer;
 
 // Karen archetype god save your soul na lng 
 public class PickyCustomer extends Customer {
