@@ -17,8 +17,7 @@ public class Main extends JFrame {
 
         play.addActionListener(e -> startGame());
         howTo.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                "Buy seeds in the Shop.\nPlant and water them in the Garden.\n"
-                + "Harvest the flowers and sell them to Customers."));
+                "Buy seeds in the Shop.\nPlant and water them in the Garden.\nHarvest the flowers and sell them to Customers."));
         exit.addActionListener(e -> System.exit(0));
 
         add(play);
@@ -31,9 +30,11 @@ public class Main extends JFrame {
 
     private void startGame() {
         Player player = new Player();   // shared by all three windows
+        GameClock clock = new GameClock();
         new GardenWindow(player).setVisible(true);
         new ShopWindow(player).setVisible(true);
         new CustomerWindow(player).setVisible(true);
+        clock.start();
         dispose();                              // close the menu
     }
 

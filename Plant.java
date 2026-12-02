@@ -4,6 +4,7 @@ public class Plant implements TickObserver{
     private String plantType;
     private PlantStage plantStage = new Seed();
     private int growthTime, needWaterTime, elapsedTime, fertilizerBoost = 100;
+    private int waterLifeMs = 150000, waterLeftMs = 150000;
     private boolean isRegrowing, isWatered, isFertilized, hasWeedSpray, hasInsecticide, isDead;
     
     //plant type-specific variables 
@@ -13,6 +14,7 @@ public class Plant implements TickObserver{
         Builder GrowthTime(int growthTime){plant.growthTime = growthTime; return this;}
         Builder sellingPrice(float sellingPrice){plant.sellingPrice = sellingPrice; return this;}
         Builder isRegrowing(){plant.isRegrowing = true; return this;}
+        Builder WaterLife(int ms){plant.waterLifeMs = ms; plant.waterLeftMs = ms; return this;}
         Plant build(){return plant;}
     
     }
@@ -27,8 +29,13 @@ public class Plant implements TickObserver{
     void getProblem(){}
     void getProblemTimeLeft(){}
     void getGrowthTimeMs(){}
+    int getWater(){return waterLifeMs == 0 ? 0 : waterLeftMs * 100 / waterLifeMs;}
+    int getStageProgress(){
+        if (isReady()) return 100;
+        return growthTime == 0 ? 0 : Math.min(100, elapsedTime * 100 / growthTime);
+    }
     //setters
-    void water(){isWatered = true;} 
+    void water(){isWatered = true;  waterLeftMs = waterLifeMs;} 
     void WaterDrainPerSecond(){}
     boolean isReady(){
         if (plantStage instanceof Adult){
@@ -46,14 +53,25 @@ public class Plant implements TickObserver{
     // method that proceeds to next stage and resets timer once reaching the required growth time 
     // todo: add more functionality besides variable update, like updating sprite of plant 
     void updateStage(){
-        if ((elapsedTime == growthTime) || problem == null){
+        if (elapsedTime >= growthTime && problem == null){
             plantStage.nextStage(isRegrowing);
             elapsedTime = 0;
         }
     }
     // listener method of TickObserver class that updates the elapsed time, taking into account fertilizerBoost percentage  
     public void update(long deltaMs){
-        elapsedTime += (int) deltaMs * (fertilizerBoost/100);
+        if (isDead || isReady()) return;
+        waterLeftMs -= (int) deltaMs;
+        //makes the plant dead if water reaches 0
+        if (waterLeftMs <= 0){
+            waterLeftMs = 0;
+            isDead = true;
+            return;
+        }
+        if (problem == null){
+            elapsedTime += (int) (deltaMs * fertilizerBoost / 100);
+            updateStage();
+        }
     }
 
     // method that fertilizes plant once iff it is still a seed
