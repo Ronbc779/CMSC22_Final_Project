@@ -5,11 +5,13 @@ public abstract class Customer {
 
     private final String typeName;
     private final int quantity;
+    private final int flowerSellPrice;
     private final int maxPatience;
     private int currentPatience;
 
-    public Customer(String typeName, int quantity, int maxPatience){
+    public Customer(String typeName, int flowerSellPrice, int quantity, int maxPatience){
         this.typeName = typeName;
+        this.flowerSellPrice = flowerSellPrice;
         this.quantity = quantity;
         this.maxPatience = maxPatience;
     }
@@ -19,8 +21,12 @@ public abstract class Customer {
         return currentPatience <= 0;
     }
 
+    protected int getBaseFlowerValue(){
+        return flowerSellPrice * quantity;
+    }
+
     // Define later date; functions about formula and repuation impact
-    public abstract int calculatedPayment();
+    public abstract int calculatedTotalPayment();
     public abstract int getReputationGain();
     public abstract int getReputationLoss();
 
@@ -32,6 +38,9 @@ public abstract class Customer {
         return  quantity;
     }
 
+    public int getFlowerSellPrice(){
+        return flowerSellPrice;
+    }
     public int getMaxPatience(){
         return maxPatience;
     }

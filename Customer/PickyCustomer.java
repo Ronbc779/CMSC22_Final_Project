@@ -4,7 +4,7 @@ package Customer;
 public class PickyCustomer extends Customer {
 
     public PickyCustomer(){
-        super("Picky", 1, 6);
+        super("Picky", 1, 5, 6);
     }
 
 

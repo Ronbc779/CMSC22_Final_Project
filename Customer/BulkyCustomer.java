@@ -4,13 +4,13 @@ package Customer;
 public class BulkyCustomer extends Customer {
 
     public BulkyCustomer(){
-        super("Bulky", 1, 40);
+        super("Bulky", 1, 5, 40);
     }
 
 
     // temp int values 
     @Override 
-    public int calculatedPayment(){
+    public int calculatedTotalPayment(){
         int value = 0;
         return value;
     }
