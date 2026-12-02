@@ -54,7 +54,7 @@ public class Plant implements TickObserver{
     // todo: add more functionality besides variable update, like updating sprite of plant 
     void updateStage(){
         if (elapsedTime >= growthTime && problem == null){
-            plantStage.nextStage(isRegrowing);
+           plantStage = plantStage.nextStage(isRegrowing);
             elapsedTime = 0;
         }
     }
