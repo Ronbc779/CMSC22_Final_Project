@@ -41,6 +41,7 @@ public class Plant implements TickObserver{
         if (plantStage instanceof Adult){
             return true;
         }
+        //add condition for cactus
         return false;
     }
     void setProblem(Problem p){}
