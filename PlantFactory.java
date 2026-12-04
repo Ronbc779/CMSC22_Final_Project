@@ -6,13 +6,40 @@ public class PlantFactory {
         Plant.Builder builder = new Plant.Builder().PlantName(type);
         switch (type) {
             case "Rose":
-                builder.GrowthTime(60000).WaterLife(150000).sellingPrice(40);
+                builder
+                .GrowthTime(60000)
+                .WaterLife(150000)
+                .sellingPrice(40)
+                .plantImageSet(RoseImageSet.getInstance());
                 break;
             case "Sunflower":
-                builder.GrowthTime(90000).WaterLife(200000).sellingPrice(60);
+                builder
+                .GrowthTime(90000)
+                .WaterLife(200000)
+                .sellingPrice(60)
+                .plantImageSet(RoseImageSet.getInstance());
                 break;
             case "Tulip":
-                builder.GrowthTime(40000).WaterLife(100000).sellingPrice(20);
+                builder
+                .GrowthTime(40000)
+                .WaterLife(100000)
+                .sellingPrice(20)
+                .plantImageSet(RoseImageSet.getInstance());
+                break;
+            case "Cactus":
+                builder
+                .GrowthTime(40000)
+                .WaterLife(100000)
+                .sellingPrice(20)
+                .isRegrowing()
+                .plantImageSet(CactusImageSet.getInstance());
+                break;
+            case "Poppy":
+                builder
+                .GrowthTime(40000)
+                .WaterLife(100000)
+                .sellingPrice(20)
+                .plantImageSet(PoppyImageSet.getInstance());
                 break;
             default:
                 throw new IllegalArgumentException("Unknown plant type: " + type);
@@ -20,3 +47,4 @@ public class PlantFactory {
         return builder.build();
     }
 }
+
