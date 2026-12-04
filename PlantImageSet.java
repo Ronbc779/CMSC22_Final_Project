@@ -1,7 +1,7 @@
 import javax.swing.ImageIcon;
 
 //common abstract class interface for imageset types
-public abstract class PlantImageSets{    
+public abstract class PlantImageSet{    
     static final ImageIcon emptypot = new ImageIcon("sprites/empty_pot.png"), 
     dead = new ImageIcon("sprites/empty_pot.png"); //empty pot and dead imagesets 
     
@@ -15,7 +15,7 @@ public abstract class PlantImageSets{
     abstract ImageIcon getFlowering();
 }
 
-class CactusImageSet extends PlantImageSets{
+class CactusImageSet extends PlantImageSet{
     private static CactusImageSet instance;
     private static final ImageIcon 
         seed = new ImageIcon("sprites/cactus_seed.png"), 
@@ -36,7 +36,7 @@ class CactusImageSet extends PlantImageSets{
     public ImageIcon getFlowering(){return flowering;}
 }
 
-class TulipImageSet extends PlantImageSets{
+class TulipImageSet extends PlantImageSet{
     private static TulipImageSet instance;
     private static final ImageIcon 
         seed = new ImageIcon("sprites/tulip_seed.png"), 
@@ -57,7 +57,7 @@ class TulipImageSet extends PlantImageSets{
     public ImageIcon getFlowering(){return flowering;}
 }
 
-class PoppyImageSet extends PlantImageSets{
+class PoppyImageSet extends PlantImageSet{
     private static PoppyImageSet instance;
     private static final ImageIcon 
         seed = new ImageIcon("sprites/poppy_seed.png"), 
