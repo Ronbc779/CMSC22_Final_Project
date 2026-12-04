@@ -30,9 +30,12 @@ public class Main extends JFrame {
 
     private void startGame() {
         Player player = new Player();   // shared by all three windows
+        Inventory inventory = new Inventory();
+        inventory.addSeed("Tulip", 3);
         GameClock clock = new GameClock();
-        new GardenWindow(player, clock).setVisible(true);
-        new ShopWindow(player).setVisible(true);
+        Shop shop = new Shop(player, inventory);
+        new GardenWindow(player, clock, inventory).setVisible(true);
+        new ShopWindow(shop, player, inventory).setVisible(true);
         new CustomerWindow(player).setVisible(true);
         clock.start();
         dispose();                              // close the menu

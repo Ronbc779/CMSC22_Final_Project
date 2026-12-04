@@ -24,39 +24,42 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
 
     private final Player player;
     private final GameClock clock;
+    private final Inventory inventory;
     private final PlantFactory plantFactory = new PlantFactory();
     private final JLabel moneyLabel = new JLabel();
     private final JLabel reputationLabel = new JLabel();
     private final JLabel messageLabel = new JLabel();
+    private final JLabel flowersLabel = new JLabel();
     private final List<Plot> plots = new ArrayList<>();
 
     // Temporary seed inventory. Replace later.
     private final Map<String, Integer> seeds = new LinkedHashMap<>();
 
-    public GardenWindow(Player player, GameClock clock) {
+    public GardenWindow(Player player, GameClock clock, Inventory inventory) {
         super("Garden");
         this.player = player;
         this.clock = clock;
+        this.inventory = inventory;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(null);
         setResizable(false);
         setForeground(new Color(72, 111, 56));
 
-        seeds.put("Rose", 3);
-        seeds.put("Sunflower", 3);
-        seeds.put("Tulip", 3);
-
-        // Right side: money
+        // Right side: money, reputation, messages, and harvested flowers
         moneyLabel.setBounds(540, 10, 130, 25);
         reputationLabel.setBounds(540, 35, 130, 25);
         messageLabel.setBounds(540, 70, 130, 80);
         messageLabel.setVerticalAlignment(SwingConstants.TOP);
+        flowersLabel.setBounds(540, 160, 130, 120);
+        flowersLabel.setVerticalAlignment(SwingConstants.TOP);
         add(moneyLabel);
         add(reputationLabel);
         add(messageLabel);
+        add(flowersLabel);
 
         player.subscribe(this); // changed() runs when money or reputation changes
         clock.subscribe(this);  // update() runs on every clock tick
+        inventory.subscribe(this);  // changed() also runs when the inventory changes
         changed();
 
         // 6 plots in 3 columns x 2 rows. The first 2 are open, the other 4 are locked.
@@ -186,7 +189,7 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
         private void showSeedMenu(JButton from) {
             JPopupMenu menu = new JPopupMenu();
             boolean anySeeds = false;
-            for (Map.Entry<String, Integer> seed : seeds.entrySet()) {
+            for (Map.Entry<String, Integer> seed : inventory.getSeeds().entrySet()) {
                 if (seed.getValue() > 0) {
                     String name = seed.getKey();
                     JMenuItem item = new JMenuItem(name + " (" + seed.getValue() + ")");
@@ -203,8 +206,11 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             menu.show(from, 0, from.getHeight());
         }
 
+        // Takes a seed from the inventory, then the factory builds the plant and the clock makes it grow
         private void plantSeed(String name) {
-            seeds.put(name, seeds.get(name) - 1);
+            if (!inventory.useSeed(name)) {
+                return;
+            }
             plant = plantFactory.create(name);
             clock.subscribe(plant);
             cards.show(this, "planted");
@@ -235,9 +241,10 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             refresh();
         }
 
+        // The harvested flower goes into the inventory
         private void harvest() {
             if (plant != null && plant.isReady()) {
-                // TODO: add the harvested flower (plant.getName()) to the inventory
+                inventory.addFlower(plant.getName(), 1);
                 showMessage("Harvested " + plant.getName() + "!");
                 clear(emptyText());
             }
