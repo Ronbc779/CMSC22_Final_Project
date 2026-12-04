@@ -20,7 +20,6 @@ public class Plant implements TickObserver{
         Builder WaterLife(int ms){plant.waterLifeMs = ms; plant.waterLeftMs = ms; return this;}
         Builder plantImageSet(PlantImageSet imageSet){plant.plantImageSet = imageSet; return this;}
         Plant build(){return plant;}
-    
     }
     //getters
     String getName(){return plantType;}

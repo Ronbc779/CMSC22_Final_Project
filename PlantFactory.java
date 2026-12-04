@@ -17,14 +17,14 @@ public class PlantFactory {
                 .GrowthTime(90000)
                 .WaterLife(200000)
                 .sellingPrice(60)
-                .plantImageSet(RoseImageSet.getInstance());
+                .plantImageSet(SunflowerImageSet.getInstance());
                 break;
             case "Tulip":
                 builder
                 .GrowthTime(40000)
                 .WaterLife(100000)
                 .sellingPrice(20)
-                .plantImageSet(RoseImageSet.getInstance());
+                .plantImageSet(TulipImageSet.getInstance());
                 break;
             case "Cactus":
                 builder

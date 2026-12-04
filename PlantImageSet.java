@@ -1,21 +1,15 @@
 import javax.swing.ImageIcon;
 
-//common abstract class interface for imageset types
-public abstract class PlantImageSet{    
-    static final ImageIcon emptypot = new ImageIcon("sprites/empty_pot.png"), 
-    dead = new ImageIcon("sprites/empty_pot.png"); //empty pot and dead imagesets 
-    
-    //getters for the specific ImageIcons of each stage
-    ImageIcon getDead(){return dead;}
-    ImageIcon getEmptyPot(){return emptypot;}  
-    abstract ImageIcon getSeed();
-    abstract ImageIcon getBud();
-    abstract ImageIcon getSprout();
-    abstract ImageIcon getAdult();
-    abstract ImageIcon getFlowering();
+public interface PlantImageSet {
+    static final ImageIcon dead = new ImageIcon("sprites/empty_pot.png");
+    ImageIcon getDead();  
+    ImageIcon getSeed();
+    ImageIcon getBud();
+    ImageIcon getSprout();
+    ImageIcon getAdult();
+    ImageIcon getFlowering();
 }
-
-class CactusImageSet extends PlantImageSet{
+class CactusImageSet implements PlantImageSet{
     private static CactusImageSet instance;
     private static final ImageIcon 
         seed = new ImageIcon("sprites/cactus_seed.png"), 
@@ -34,9 +28,10 @@ class CactusImageSet extends PlantImageSet{
     public ImageIcon getSprout(){return sprout;}
     public ImageIcon getAdult(){return adult;}
     public ImageIcon getFlowering(){return flowering;}
+    public ImageIcon getDead(){return dead;}
 }
 
-class TulipImageSet extends PlantImageSet{
+class TulipImageSet implements PlantImageSet{
     private static TulipImageSet instance;
     private static final ImageIcon 
         seed = new ImageIcon("sprites/tulip_seed.png"), 
@@ -55,9 +50,32 @@ class TulipImageSet extends PlantImageSet{
     public ImageIcon getSprout(){return sprout;}
     public ImageIcon getAdult(){return adult;}
     public ImageIcon getFlowering(){return flowering;}
+    public ImageIcon getDead(){return dead;}
 }
 
-class PoppyImageSet extends PlantImageSet{
+class SunflowerImageSet implements PlantImageSet{
+    private static SunflowerImageSet instance;
+    private static final ImageIcon 
+        seed = new ImageIcon("sprites/sunflower_seed.png"), 
+        bud = new ImageIcon("sprites/sunflower_bud.png"), 
+        sprout = new ImageIcon("sprites/sunflower_sprout.png"), 
+        adult = new ImageIcon("sprites/sunflower_adult.png"), 
+        flowering =   new ImageIcon("sprites/sunflower_flowering.png");
+
+    public static SunflowerImageSet getInstance(){
+        if (instance == null){instance = new SunflowerImageSet();}
+        return instance;
+    }
+
+    public ImageIcon getSeed(){return seed;}
+    public ImageIcon getBud(){return bud;}
+    public ImageIcon getSprout(){return sprout;}
+    public ImageIcon getAdult(){return adult;}
+    public ImageIcon getFlowering(){return flowering;}
+    public ImageIcon getDead(){return dead;}
+}
+
+class PoppyImageSet implements PlantImageSet{
     private static PoppyImageSet instance;
     private static final ImageIcon 
         seed = new ImageIcon("sprites/poppy_seed.png"), 
@@ -76,5 +94,27 @@ class PoppyImageSet extends PlantImageSet{
     public ImageIcon getSprout(){return sprout;}
     public ImageIcon getAdult(){return adult;}
     public ImageIcon getFlowering(){return flowering;}
+    public ImageIcon getDead(){return dead;}
 }
 
+class RoseImageSet implements PlantImageSet{
+    private static RoseImageSet instance;
+    private static final ImageIcon 
+        seed = new ImageIcon("sprites/rose_seed.png"), 
+        bud = new ImageIcon("sprites/rose_bud.png"), 
+        sprout = new ImageIcon("sprites/rose_sprout.png"), 
+        adult = new ImageIcon("sprites/rose_adult.png"), 
+        flowering =   new ImageIcon("sprites/rose_flowering.png");
+
+    public static RoseImageSet getInstance(){
+        if (instance == null){instance = new RoseImageSet();}
+        return instance;
+    }
+
+    public ImageIcon getSeed(){return seed;}
+    public ImageIcon getBud(){return bud;}
+    public ImageIcon getSprout(){return sprout;}
+    public ImageIcon getAdult(){return adult;}
+    public ImageIcon getFlowering(){return flowering;}
+    public ImageIcon getDead(){return dead;}
+}
