@@ -8,7 +8,7 @@ public class Plant implements TickObserver{
     private PlantImageSet plantImageSet;
     private int growthTime, needWaterTime, elapsedTime, fertilizerBoost = 100;
     private int waterLifeMs = 150000, waterLeftMs = 150000;
-    private boolean isRegrowing, isWatered, isFertilized, hasWeedSpray, hasInsecticide, isDead;
+    private boolean isRegrowing, isWatered, isFertilized, hasWeedSpray, hasInsecticide;
     
     //plant type-specific variables 
     static class Builder{
@@ -28,7 +28,7 @@ public class Plant implements TickObserver{
 
     boolean isWatered(){return isWatered;} 
     boolean isFertilized(){return isFertilized;}
-    boolean isDead(){return isDead;}
+    boolean isDead(){return plantStage instanceof Dead;}
     
     float getSellPrice(){return sellingPrice;}
 
@@ -68,12 +68,12 @@ public class Plant implements TickObserver{
 
     // listener method of TickObserver class that updates the elapsed time, taking into account fertilizerBoost percentage  
     public void update(long deltaMs){
-        if (isDead || isReady()) return;
+        if (isDead() || isReady()) return;
         waterLeftMs -= (int) deltaMs;
         //makes the plant dead if water reaches 0
         if (waterLeftMs <= 0){
             waterLeftMs = 0;
-            isDead = true;
+            plantStage = new Dead();
             return;
         }
         if (problem == null){
