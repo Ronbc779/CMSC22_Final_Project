@@ -17,6 +17,7 @@ public abstract class Customer {
     }
 
 
+
     public boolean isOutOfPatience(){
         return currentPatience <= 0;
     }
@@ -25,8 +26,24 @@ public abstract class Customer {
         return flowerSellPrice * quantity;
     }
 
+    protected int getPatienceBonus(){
+        if (maxPatience <= 0){
+            return  0;
+        }
+        // Avoid decimals 
+        if (currentPatience * 2 > maxPatience){
+            return 3;
+        }
+        return 0;
+    } 
+
+    protected abstract int getTypeBonus();
+
     // Define later date; functions about formula and repuation impact
-    public abstract int calculatedTotalPayment();
+    public int calculatedTotalPayment() {
+        int total = getBaseFlowerValue() + getTypeBonus() + getPatienceBonus();
+        return Math.max(1, total);
+    };
     public abstract int getReputationGain();
     public abstract int getReputationLoss();
 

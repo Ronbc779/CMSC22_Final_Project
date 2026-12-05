@@ -10,9 +10,8 @@ public class PickyCustomer extends Customer {
 
     // temp int values 
     @Override 
-    public int calculatedPayment(){
-        int value = 0;
-        return value;
+    public int getTypeBonus(){
+        return 5;
     }
     
     @Override 
