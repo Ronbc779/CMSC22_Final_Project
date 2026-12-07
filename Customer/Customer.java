@@ -4,45 +4,61 @@ package Customer;
 public abstract class Customer {
 
     private final String typeName;
-    private final int quantity;
-    private final int flowerSellPrice;
-    private final int maxPatience;
-    private int currentPatience;
+    private final String flowerName;
+    private final int amount;
+    private final long patienceMs;
+    private long patienceLeftMs;
 
-    public Customer(String typeName, int flowerSellPrice, int quantity, int maxPatience){
+    public Customer(String typeName, String flowerName, int amount, int patienceMs, int patienceLeftMs){
         this.typeName = typeName;
-        this.flowerSellPrice = flowerSellPrice;
-        this.quantity = quantity;
-        this.maxPatience = maxPatience;
+        this.flowerName = flowerName;
+        this.amount = amount;
+        this.patienceMs = patienceMs;
+        this.patienceLeftMs = this.patienceMs;
     }
 
 
+
+    public void tick(long deltaMs) {
+        if (deltaMs > 0) {
+            patienceLeftMs = Math.max(0L, patienceLeftMs - deltaMs);
+        }
+    }
+
+
+    public int getPatiencePercent(){
+        if (patienceMs <= 0L){
+            return  0;
+
+        }
+
+        long percent  = (patienceMs * 100L) / patienceMs;
+        return (int) Math.max(0L, Math.min(100L, percent));
+    } 
 
     public boolean isOutOfPatience(){
-        return currentPatience <= 0;
+        return patienceLeftMs <= 0L;
     }
 
-    protected int getBaseFlowerValue(){
-        return flowerSellPrice * quantity;
-    }
+
+    protected abstract int getTypeBonus(int baseValue);
 
     protected int getPatienceBonus(){
-        if (maxPatience <= 0){
-            return  0;
-        }
-        // Avoid decimals 
-        if (currentPatience * 2 > maxPatience){
+        // temp values
+        if (getPatiencePercent() > 50) {
             return 3;
         }
         return 0;
-    } 
+    }
 
-    protected abstract int getTypeBonus();
+    public int computePayment(int unitPrice) {
+        // safe gaurd againts negative units
+        int safeUnitPrice = Math.max(0, unitPrice);
 
-    // Define later date; functions about formula and repuation impact
-    public int calculatedTotalPayment() {
-        int total = getBaseFlowerValue() + getTypeBonus() + getPatienceBonus();
-        return Math.max(1, total);
+        int baseValue = safeUnitPrice * amount;
+        int total = baseValue + getTypeBonus(baseValue) + getPatienceBonus();
+        return total;
+
     };
     public abstract int getReputationGain();
     public abstract int getReputationLoss();
@@ -51,19 +67,12 @@ public abstract class Customer {
         return typeName;
     }
 
-    public int getQuantity(){
-        return  quantity;
+    public int getAmount(){
+        return  amount;
     }
 
-    public int getFlowerSellPrice(){
-        return flowerSellPrice;
-    }
-    public int getMaxPatience(){
-        return maxPatience;
-    }
-
-    public int getCurrentPatience(){
-        return currentPatience;
+    public String getFlowerName(){
+        return flowerName;
     }
 
 

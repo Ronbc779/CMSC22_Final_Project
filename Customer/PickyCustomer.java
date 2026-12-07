@@ -3,14 +3,14 @@ package Customer;
 // Karen archetype god save your soul na lng 
 public class PickyCustomer extends Customer {
 
-    public PickyCustomer(){
-        super("Picky", 1, 5, 6);
+    public PickyCustomer(String flowerName, int patienceMs) {
+        super("Picky", flowerName, 1, patienceMs, patienceMs);
     }
 
 
     // temp int values 
     @Override 
-    public int getTypeBonus(){
+    public int getTypeBonus(int baseValue){
         return 5;
     }
     
