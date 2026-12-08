@@ -3,14 +3,14 @@ package Customer;
 // Just a regular old customer a.k.a normal not special
 public class BulkyCustomer extends Customer {
 
-    public BulkyCustomer(){
-        super("Bulky", 1, 5, 40);
+    public BulkyCustomer(String flowerName, int amount, int patienceMs) {
+        super("Bulky", flowerName, amount, patienceMs, patienceMs);
     }
 
 
     // temp int values 
     @Override 
-    public int getTypeBonus(){
+    public int getTypeBonus(int baseValue){
         return 5;
     }
     
