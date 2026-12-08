@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 
-// The customers who are waiting right now (at most 3)
+// The customers who are waiting right now (at most 3).
 public class CustomerQueue implements TickObserver {
     public static final int MAX_CUSTOMERS = 3;
 
@@ -19,6 +19,7 @@ public class CustomerQueue implements TickObserver {
     private final List<ChangeObserver> observers = new ArrayList<>();
     private Consumer<Customer> angryListener = customer -> { };
     private long nextArrivalMs = FIRST_ARRIVAL_MS;
+    private long gameTimeMs = 0;                           // how long the game has been running
 
     public CustomerQueue(CustomerFactory factory, Player player, Random rng, List<String> availableFlowers) {
         this.factory = factory;
@@ -30,6 +31,8 @@ public class CustomerQueue implements TickObserver {
     // Called on every clock tick
     @Override
     public void update(long deltaMs) {
+        gameTimeMs += deltaMs;
+
         // 1. Customers lose patience. Those who run out leave angry.
         for (Customer c : new ArrayList<>(customers)) {
             c.tick(deltaMs);
@@ -39,12 +42,11 @@ public class CustomerQueue implements TickObserver {
                 angryListener.accept(c);
             }
         }
-        // 2. A new customer arrives when there is room
+        // 2. A new customer arrives when there is room. The longer the game runs, the harder the customers get.
         if (customers.size() < MAX_CUSTOMERS) {
             nextArrivalMs -= deltaMs;
             if (nextArrivalMs <= 0) {
-                // Add the customer to the queue/list
-                customers.add(factory.createRandom(rng, availableFlowers));
+                customers.add(factory.createRandom(rng, gameTimeMs, availableFlowers));
                 nextArrivalMs = MIN_GAP_MS + (long) (rng.nextDouble() * (MAX_GAP_MS - MIN_GAP_MS));
             }
         }
