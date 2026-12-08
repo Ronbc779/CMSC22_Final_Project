@@ -28,7 +28,7 @@ public class Plant implements TickObserver{
 
     boolean isWatered(){return isWatered;} 
     boolean isFertilized(){return isFertilized;}
-    boolean isDead(){return plantStage instanceof Dead;}
+    boolean isDead(){return plantStage instanceof Dead;}   // a dead plant is in the Dead stage
     
     float getSellPrice(){return sellingPrice;}
 
@@ -45,12 +45,20 @@ public class Plant implements TickObserver{
     //setters
     void water(){isWatered = true;  waterLeftMs = waterLifeMs;} 
     void WaterDrainPerSecond(){}
+    // a plant is ready to harvest once it is flowering
     boolean isReady(){
-        if (plantStage instanceof Adult){
-            return true;
+        return plantStage instanceof Flowering;
+    }
+
+    // Takes the flower from a ready plant.
+    // Returns true if the plant stays in its plot and grows back (like the cactus), false if it is used up.
+    boolean harvest(){
+        if (!isReady() || !isRegrowing){
+            return false;
         }
-        //add condition for cactus
-        return false;
+        plantStage = plantStage.nextStage(isRegrowing);   // Flowering goes back to Adult for a regrowing plant
+        elapsedTime = 0;
+        return true;
     }
     void setProblem(Problem p){}
     Problem cure(){
