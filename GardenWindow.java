@@ -3,12 +3,13 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.Insets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -18,9 +19,11 @@ import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
 
-
 public class GardenWindow extends JFrame implements ChangeObserver, TickObserver {
     private static final int WATER_COST = 10;
+    private static final int PLOT_HEIGHT = 200;   // each plot is 175 wide and 200 tall
+    private static final int SPRITE_SIZE = 72;   // pictures are fitted into a box this big (in pixels)
+    private static final ImageIcon EMPTY_POT = new ImageIcon("sprites/empty_pot.png");
 
     private final Player player;
     private final GameClock clock;
@@ -31,9 +34,6 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
     private final JLabel messageLabel = new JLabel();
     private final JLabel flowersLabel = new JLabel();
     private final List<Plot> plots = new ArrayList<>();
-
-    // Temporary seed inventory. Replace later.
-    private final Map<String, Integer> seeds = new LinkedHashMap<>();
 
     public GardenWindow(Player player, GameClock clock, Inventory inventory) {
         super("Garden");
@@ -57,24 +57,23 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
         add(messageLabel);
         add(flowersLabel);
 
-        player.subscribe(this); // changed() runs when money or reputation changes
-        clock.subscribe(this);  // update() runs on every clock tick
+        player.subscribe(this);     // changed() runs when money or reputation changes
         inventory.subscribe(this);  // changed() also runs when the inventory changes
+        clock.subscribe(this);      // update() runs on every clock tick
         changed();
 
         // 6 plots in 3 columns x 2 rows. The first 2 are open, the other 4 are locked.
-        // prices
         int[] unlockCosts = {0, 0, 50, 100, 150, 200};
         for (int i = 0; i < 6; i++) {
             boolean unlocked = i < 2;
             Plot plot = new Plot(i + 1, unlockCosts[i], unlocked);
-            plot.setBounds((i % 3) * 175, (i / 3) * 175, 175, 175);
+            plot.setBounds((i % 3) * 175, (i / 3) * PLOT_HEIGHT, 175, PLOT_HEIGHT);
             add(plot);
             plots.add(plot);
         }
 
         setSize(689, 460);
-        setLocation(100, 200);
+        setLocation(50, 300);
         setVisible(true);
     }
 
@@ -82,6 +81,14 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
     public void changed() {
         moneyLabel.setText("Money: " + player.getMoney());
         reputationLabel.setText("Reputation: " + player.getReputation());
+
+        StringBuilder text = new StringBuilder("<html>Flowers:");
+        for (Map.Entry<String, Integer> flower : inventory.getFlowers().entrySet()) {
+            if (flower.getValue() > 0) {
+                text.append("<br>").append(flower.getKey()).append(": ").append(flower.getValue());
+            }
+        }
+        flowersLabel.setText(text.append("</html>").toString());
     }
 
     // From TickObserver: the clock ticked, so redraw the plots
@@ -92,7 +99,9 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
         }
     }
 
-    private void showMessage(String text) {
+    // Green for good news, red for bad news
+    private void showMessage(String text, Color color) {
+        messageLabel.setForeground(color);
         messageLabel.setText("<html>" + text + "</html>");
     }
 
@@ -109,11 +118,13 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
         private final JLabel statusLabel = new JLabel("", SwingConstants.CENTER);
         private final JProgressBar growthBar = new JProgressBar(0, 100);
         private final JProgressBar waterBar = new JProgressBar(0, 100);
-        private final JButton waterButton = new JButton("Water");
+        private final JButton waterButton = new JButton("Water (" + WATER_COST + ")");
         private final JButton harvestButton = new JButton("Harvest");
         private final JButton removeButton = new JButton("x");
 
-        private Plant plant = null;
+        private Plant plant = null;  // null means no plant in plot
+        private ImageIcon spriteSource = null;   // the picture we last resized, so we only resize it when it changes
+        private ImageIcon spriteScaled = null;
 
         Plot(int number, int unlockCost, boolean unlocked) {
             this.number = number;
@@ -122,13 +133,19 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
 
             // Card 1: locked
             JPanel lockedCard = new JPanel(new BorderLayout());
-            lockedCard.add(new JLabel("Plot " + number + " (locked)", SwingConstants.CENTER), BorderLayout.CENTER);
+            lockedCard.add(new JLabel("Plot " + number + " (locked)", SwingConstants.CENTER),
+                    BorderLayout.CENTER);
             JButton unlockButton = new JButton("Unlock (" + unlockCost + ")");
             lockedCard.add(unlockButton, BorderLayout.SOUTH);
 
             // Card 2: empty
             JPanel emptyCard = new JPanel(new BorderLayout());
             emptyLabel.setText(emptyText());
+            emptyLabel.setIcon(fit(EMPTY_POT));
+            emptyLabel.setHorizontalTextPosition(SwingConstants.CENTER);   // text under the picture
+            emptyLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
+            statusLabel.setHorizontalTextPosition(SwingConstants.CENTER);
+            statusLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
             emptyCard.add(emptyLabel, BorderLayout.CENTER);
             JButton plantButton = new JButton("Plant");
             emptyCard.add(plantButton, BorderLayout.SOUTH);
@@ -152,10 +169,12 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             JPanel buttons = new JPanel(new GridLayout(1, 2, 3, 0));
             buttons.add(waterButton);
             buttons.add(harvestButton);
-            JPanel bottom = new JPanel(new GridLayout(3, 1, 0, 3));
-            bottom.add(growthBar);
-            bottom.add(waterBar);
-            bottom.add(buttons);
+            JPanel bars = new JPanel(new GridLayout(2, 1, 0, 2));
+            bars.add(growthBar);
+            bars.add(waterBar);
+            JPanel bottom = new JPanel(new BorderLayout(0, 3));
+            bottom.add(bars, BorderLayout.CENTER);
+            bottom.add(buttons, BorderLayout.SOUTH);
 
             plantedCard.add(top, BorderLayout.NORTH);
             plantedCard.add(statusLabel, BorderLayout.CENTER);
@@ -169,23 +188,23 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             // Button actions
             unlockButton.addActionListener(e -> {
                 if (!player.spend(unlockCost)) {
-                    showMessage("Not enough money to unlock plot " + number + " (" + unlockCost + ").");
+                    showMessage("Not enough money to unlock plot " + number + " (" + unlockCost + ").", Theme.BAD);
                     return;
                 }
-                showMessage("Plot " + number + " unlocked!");
+                showMessage("Plot " + number + " unlocked!", Theme.GOOD);
                 cards.show(this, "empty");
             });
             plantButton.addActionListener(e -> showSeedMenu(plantButton));
             waterButton.addActionListener(e -> water());
             harvestButton.addActionListener(e -> harvest());
-            removeButton.addActionListener(e -> clear(emptyText()));
+            removeButton.addActionListener(e -> clear(emptyText(), Theme.TEXT));
         }
 
         private String emptyText() {
             return "Plot " + number + " - empty";
         }
 
-        // Shows the seeds the player has, and plants the one that is clicked.
+        // Shows the seeds in the inventory, and plants the one that is clicked.
         private void showSeedMenu(JButton from) {
             JPopupMenu menu = new JPopupMenu();
             boolean anySeeds = false;
@@ -217,57 +236,94 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             refresh();
         }
 
-        // Called by the timer
+        // Called on every clock tick
         void onTick() {
             if (plant == null) {
                 return;
             }
             if (plant.isDead()) {
-                clear("Your " + plant.getName() + " wilted!");
+                String text = "Your " + plant.getName() + " wilted!";
+                showMessage(text, Theme.BAD);
+                clear(text, Theme.BAD);
             } else {
                 refresh();
             }
         }
 
+        // Watering costs money
         private void water() {
             if (plant == null || plant.isReady()) {
                 return;
             }
             if (!player.spend(WATER_COST)) {
-                showMessage("Not enough money to water (" + WATER_COST + ").");
+                showMessage("Not enough money to water (" + WATER_COST + ").", Theme.BAD);
                 return;
             }
             plant.water();
             refresh();
         }
 
-        // The harvested flower goes into the inventory
+        // The harvested flower goes into the inventory.
+        // A plant that regrows (the cactus) stays in the plot until the player removes it.
         private void harvest() {
             if (plant != null && plant.isReady()) {
                 inventory.addFlower(plant.getName(), 1);
-                showMessage("Harvested " + plant.getName() + "!");
-                clear(emptyText());
+                if (plant.harvest()) {
+                    showMessage("Harvested " + plant.getName() + "! It will grow back.", Theme.GOOD);
+                    refresh();
+                } else {
+                    showMessage("Harvested " + plant.getName() + "!", Theme.GOOD);
+                    clear(emptyText(), Theme.TEXT);
+                }
             }
         }
 
-        // Empties the plot
-        private void clear(String message) {
+        // Empties the plot and stops the plant from listening to the clock
+        private void clear(String message, Color color) {
             if (plant != null) {
                 clock.unsubscribe(plant);
                 plant = null;
             }
+            emptyLabel.setForeground(color);
             emptyLabel.setText(message);
             cards.show(this, "empty");
         }
 
+        // Resizes a picture to fit the sprite box and keeps its shape. Returns null if the file was not found.
+        private ImageIcon fit(ImageIcon icon) {
+            if (icon == null || icon.getIconWidth() <= 0) {
+                return null;
+            }
+            double scale = Math.min((double) SPRITE_SIZE / icon.getIconWidth(), (double) SPRITE_SIZE / icon.getIconHeight());
+            int width = Math.max(1, (int) (icon.getIconWidth() * scale));
+            int height = Math.max(1, (int) (icon.getIconHeight() * scale));
+            return new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH));
+        }
 
+        // Shows what the plant reports. The window does not decide anything itself.
         private void refresh() {
             if (plant == null) {
                 return;
             }
             boolean ready = plant.isReady();
             nameLabel.setText(plant.getName());
-            statusLabel.setText(plant.getStage().getClass().getSimpleName() + (ready ? " - ready!" : ""));
+            String stage = plant.getStage().getClass().getSimpleName();
+            if (ready) {
+                statusLabel.setText(stage + " - ready!");
+                statusLabel.setForeground(Theme.GOOD);
+            } else if (plant.getWater() < 30) {
+                statusLabel.setText(stage + " - thirsty!");
+                statusLabel.setForeground(Theme.BAD);
+            } else {
+                statusLabel.setText(stage);
+                statusLabel.setForeground(Theme.TEXT);
+            }
+            ImageIcon picture = plant.getImageIcon();   // the picture for the plant's current stage
+            if (picture != spriteSource) {
+                spriteSource = picture;
+                spriteScaled = fit(picture);
+            }
+            statusLabel.setIcon(spriteScaled);
             growthBar.setValue(plant.getStageProgress());
             growthBar.setString("Stage " + plant.getStageProgress() + "%");
             waterBar.setValue(plant.getWater());
