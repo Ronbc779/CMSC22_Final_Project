@@ -13,24 +13,23 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 public class ShopWindow extends JFrame implements ChangeObserver {
+    private final Shop shop;
     private final Player player;
+    private final Inventory inventory;
     private final JLabel moneyLabel = new JLabel("", SwingConstants.CENTER);
     private final JLabel statusLabel = new JLabel(" ", SwingConstants.CENTER);
-    private final Shop shop;
-    private final Inventory inventory;
     private final List<Runnable> refreshers = new ArrayList<>();  // each one updates an "Owned" label
 
     public ShopWindow(Shop shop, Player player, Inventory inventory) {
         super("Shop");
-        this.player = player;
         this.shop = shop;
+        this.player = player;
         this.inventory = inventory;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout(5, 5));
         setResizable(false);
 
-
-       // One row for everything the shop sells. The rows come from the Shop's price lists.
+        // One row for everything the shop sells. The rows come from the Shop's price lists.
         JPanel seedPanel = new JPanel(new GridLayout(0, 1, 0, 4));
         seedPanel.setBorder(BorderFactory.createTitledBorder("Seeds"));
         for (Map.Entry<String, Integer> seed : shop.getSeedPrices().entrySet()) {
@@ -60,8 +59,9 @@ public class ShopWindow extends JFrame implements ChangeObserver {
         changed();
 
         setSize(340, 340);
-        setLocation(1000, 200);
+        setLocation(800, 100);
     }
+
     // One row: name and price, how many you own, and a Buy button
     private void addRow(JPanel panel, String name, int price, IntSupplier owned, BooleanSupplier buy) {
         JLabel nameLabel = new JLabel(name + " (" + price + ")");
@@ -69,8 +69,10 @@ public class ShopWindow extends JFrame implements ChangeObserver {
         JButton buyButton = new JButton("Buy");
         buyButton.addActionListener(e -> {
             if (buy.getAsBoolean()) {
+                statusLabel.setForeground(Theme.GOOD);
                 statusLabel.setText("Bought 1 " + name + ".");
             } else {
+                statusLabel.setForeground(Theme.BAD);
                 statusLabel.setText("Not enough money for " + name + " (" + price + ").");
             }
         });
