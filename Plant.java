@@ -1,11 +1,14 @@
+import javax.swing.ImageIcon;
+
 public class Plant implements TickObserver{
     private float sellingPrice;
     private Problem problem;
     private String plantType;
     private PlantStage plantStage = new Seed();
+    private PlantImageSet plantImageSet;
     private int growthTime, needWaterTime, elapsedTime, fertilizerBoost = 100;
     private int waterLifeMs = 150000, waterLeftMs = 150000;
-    private boolean isRegrowing, isWatered, isFertilized, hasWeedSpray, hasInsecticide, isDead;
+    private boolean isRegrowing, isWatered, isFertilized, hasWeedSpray, hasInsecticide;
     
     //plant type-specific variables 
     static class Builder{
@@ -15,20 +18,25 @@ public class Plant implements TickObserver{
         Builder sellingPrice(float sellingPrice){plant.sellingPrice = sellingPrice; return this;}
         Builder isRegrowing(){plant.isRegrowing = true; return this;}
         Builder WaterLife(int ms){plant.waterLifeMs = ms; plant.waterLeftMs = ms; return this;}
+        Builder plantImageSet(PlantImageSet imageSet){plant.plantImageSet = imageSet; return this;}
         Plant build(){return plant;}
-    
     }
     //getters
     String getName(){return plantType;}
     PlantStage getStage(){return plantStage;}
+    ImageIcon getImageIcon(){return plantStage.getPlantIcon(plantImageSet);}
+
     boolean isWatered(){return isWatered;} 
     boolean isFertilized(){return isFertilized;}
-    boolean isDead(){return isDead;}
+    boolean isDead(){return plantStage instanceof Dead;}   // a dead plant is in the Dead stage
+    
     float getSellPrice(){return sellingPrice;}
-    int getGrowth(){return growthTime;}
+
     void getProblem(){}
     void getProblemTimeLeft(){}
     void getGrowthTimeMs(){}
+
+    int getGrowth(){return growthTime;}
     int getWater(){return waterLifeMs == 0 ? 0 : waterLeftMs * 100 / waterLifeMs;}
     int getStageProgress(){
         if (isReady()) return 100;
@@ -37,11 +45,20 @@ public class Plant implements TickObserver{
     //setters
     void water(){isWatered = true;  waterLeftMs = waterLifeMs;} 
     void WaterDrainPerSecond(){}
+    // a plant is ready to harvest once it is flowering
     boolean isReady(){
-        if (plantStage instanceof Adult){
-            return true;
+        return plantStage instanceof Flowering;
+    }
+
+    // Takes the flower from a ready plant.
+    // Returns true if the plant stays in its plot and grows back (like the cactus), false if it is used up.
+    boolean harvest(){
+        if (!isReady() || !isRegrowing){
+            return false;
         }
-        return false;
+        plantStage = plantStage.nextStage(isRegrowing);   // Flowering goes back to Adult for a regrowing plant
+        elapsedTime = 0;
+        return true;
     }
     void setProblem(Problem p){}
     Problem cure(){
@@ -49,23 +66,22 @@ public class Plant implements TickObserver{
         problem = null;
         return p;
     }
-    
-    // method that proceeds to next stage and resets timer once reaching the required growth time 
-    // todo: add more functionality besides variable update, like updating sprite of plant 
+     
     void updateStage(){
         if (elapsedTime >= growthTime && problem == null){
-            plantStage.nextStage(isRegrowing);
+            plantStage = plantStage.nextStage(isRegrowing);
             elapsedTime = 0;
         }
     }
+
     // listener method of TickObserver class that updates the elapsed time, taking into account fertilizerBoost percentage  
     public void update(long deltaMs){
-        if (isDead || isReady()) return;
+        if (isDead() || isReady()) return;
         waterLeftMs -= (int) deltaMs;
         //makes the plant dead if water reaches 0
         if (waterLeftMs <= 0){
             waterLeftMs = 0;
-            isDead = true;
+            plantStage = new Dead();
             return;
         }
         if (problem == null){
@@ -80,6 +96,5 @@ public class Plant implements TickObserver{
             fertilizerBoost = percent;
             isFertilized = true;
         }
-        //TODO: pose "error" if attempting to boostGrowth while plant != seed
     }
 }
