@@ -4,23 +4,24 @@ import java.util.List;
 import java.util.Map;
 
 // Decides what customers can ask for at each point in the game. All the tuning numbers are in this file.
-// Times are game milliseconds. The clock runs 10x faster than real time, so one real minute of play is 600,000 game milliseconds.
+// Times are game milliseconds. The clock runs 10x faster than real time,
+// so one real minute of play is 600,000 game milliseconds.
 public class Difficulty {
     private static final long REAL_MINUTE = 600_000;
 
     private static final long PICKY_FROM = 2 * REAL_MINUTE;     // Picky customers start to appear
     private static final long BULK_FROM = 4 * REAL_MINUTE;      // Bulk customers start to appear
     private static final long LEVEL_LENGTH = 2 * REAL_MINUTE;   // every 2 real minutes the orders get bigger
+    private static final long PROBLEMS_FROM = 1 * REAL_MINUTE;  // plants start getting insects and weeds
 
     private final Map<String, Long> flowerUnlocks = new LinkedHashMap<>();
 
     public Difficulty() {
-        // A flower can be ordered once the game reaches its time. To make a new flower orderable, add a line here (a flower that is missing from this list is never ordered).
+        // A flower can be ordered once the game reaches its time. To make a new flower orderable,
+        // add a line here (a flower that is missing from this list is never ordered).
         flowerUnlocks.put("Tulip", 0L);
         flowerUnlocks.put("Rose", 1 * REAL_MINUTE);
-        flowerUnlocks.put("Sunflower", 2 * REAL_MINUTE);
-        flowerUnlocks.put("Cactus", 3 * REAL_MINUTE);
-        flowerUnlocks.put("Poppy", 4 * REAL_MINUTE);
+        flowerUnlocks.put("Sunflower", 3 * REAL_MINUTE);
     }
 
     // 0 at the start, then 1, 2, 3... as time passes
@@ -48,6 +49,15 @@ public class Difficulty {
             result.addAll(soldInShop);   // safety: customers always have something to ask for
         }
         return result;
+    }
+
+    // On average, how long a plant goes before it gets a problem. It shrinks as the game goes on.
+    // Returns 0 while problems have not started yet.
+    public long getProblemIntervalMs(long gameTimeMs) {
+        if (gameTimeMs < PROBLEMS_FROM) {
+            return 0;
+        }
+        return Math.max(120_000, 300_000 - 30_000L * getLevel(gameTimeMs));
     }
 
     // The biggest order each customer type can make at this time

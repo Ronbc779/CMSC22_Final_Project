@@ -2,8 +2,8 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.awt.Image;
 import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,17 +29,21 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
     private final GameClock clock;
     private final Inventory inventory;
     private final PlantFactory plantFactory = new PlantFactory();
+    private final ProblemSpawner spawner;
+    // The items the player can use on plants. To add an item, add one line here (and sell it in the Shop).
+    private final List<CareItem> careItems = List.of(new Fertilizer(), new Insecticide(), new WeedSpray());
     private final JLabel moneyLabel = new JLabel();
     private final JLabel reputationLabel = new JLabel();
     private final JLabel messageLabel = new JLabel();
     private final JLabel flowersLabel = new JLabel();
     private final List<Plot> plots = new ArrayList<>();
 
-    public GardenWindow(Player player, GameClock clock, Inventory inventory) {
+    public GardenWindow(Player player, GameClock clock, Inventory inventory, ProblemSpawner spawner) {
         super("Garden");
         this.player = player;
         this.clock = clock;
         this.inventory = inventory;
+        this.spawner = spawner;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(null);
         setResizable(false);
@@ -121,6 +125,7 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
         private final JButton waterButton = new JButton("Water (" + WATER_COST + ")");
         private final JButton harvestButton = new JButton("Harvest");
         private final JButton removeButton = new JButton("x");
+        private final JButton itemsButton = new JButton("Items");
 
         private Plant plant = null;  // null means no plant in plot
         private ImageIcon spriteSource = null;   // the picture we last resized, so we only resize it when it changes
@@ -141,7 +146,7 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             // Card 2: empty
             JPanel emptyCard = new JPanel(new BorderLayout());
             emptyLabel.setText(emptyText());
-            emptyLabel.setIcon(fit(EMPTY_POT));
+            emptyLabel.setIcon(Pictures.fit(EMPTY_POT, SPRITE_SIZE));
             emptyLabel.setHorizontalTextPosition(SwingConstants.CENTER);   // text under the picture
             emptyLabel.setVerticalTextPosition(SwingConstants.BOTTOM);
             statusLabel.setHorizontalTextPosition(SwingConstants.CENTER);
@@ -156,9 +161,15 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             removeButton.setPreferredSize(new Dimension(22, 22));
             removeButton.setFocusable(false);
             removeButton.setToolTipText("Remove plant");
+            itemsButton.setMargin(new Insets(0, 4, 0, 4));
+            itemsButton.setPreferredSize(new Dimension(52, 22));
+            itemsButton.setFocusable(false);
+            JPanel topButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
+            topButtons.add(itemsButton);
+            topButtons.add(removeButton);
             JPanel top = new JPanel(new BorderLayout());
             top.add(nameLabel, BorderLayout.CENTER);
-            top.add(removeButton, BorderLayout.EAST);
+            top.add(topButtons, BorderLayout.EAST);
 
             //bars and buttons
             growthBar.setStringPainted(true);
@@ -195,6 +206,7 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
                 cards.show(this, "empty");
             });
             plantButton.addActionListener(e -> showSeedMenu(plantButton));
+            itemsButton.addActionListener(e -> showItemMenu(itemsButton));
             waterButton.addActionListener(e -> water());
             harvestButton.addActionListener(e -> harvest());
             removeButton.addActionListener(e -> clear(emptyText(), Theme.TEXT));
@@ -232,6 +244,7 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             }
             plant = plantFactory.create(name);
             clock.subscribe(plant);
+            spawner.track(plant);   // the plant can now get problems
             cards.show(this, "planted");
             refresh();
         }
@@ -242,12 +255,39 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
                 return;
             }
             if (plant.isDead()) {
-                String text = "Your " + plant.getName() + " wilted!";
+                Problem problem = plant.getProblem();   // still set if the problem is what killed the plant
+                String text = problem == null
+                        ? "Your " + plant.getName() + " wilted!"
+                        : "Your " + plant.getName() + " was ruined by " + problem.getName().toLowerCase() + "!";
                 showMessage(text, Theme.BAD);
                 clear(text, Theme.BAD);
             } else {
                 refresh();
             }
+        }
+
+        // Shows the items. Only the ones the player owns AND can use on this plant right now are clickable.
+        private void showItemMenu(JButton from) {
+            JPopupMenu menu = new JPopupMenu();
+            for (CareItem item : careItems) {
+                int owned = inventory.getItemCount(item.getName());
+                JMenuItem entry = new JMenuItem(item.getName() + " x" + owned);
+                entry.setToolTipText(item.getDescription());
+                entry.setEnabled(owned > 0 && item.canUse(plant));
+                entry.addActionListener(e -> useItem(item));
+                menu.add(entry);
+            }
+            menu.show(from, 0, from.getHeight());
+        }
+
+        // Uses one item on this plant
+        private void useItem(CareItem item) {
+            if (plant == null || !item.canUse(plant) || !inventory.useItem(item.getName())) {
+                showMessage("You can't use " + item.getName() + " on this plant.", Theme.BAD);
+                return;
+            }
+            showMessage(item.use(plant), Theme.GOOD);
+            refresh();
         }
 
         // Watering costs money
@@ -282,22 +322,12 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
         private void clear(String message, Color color) {
             if (plant != null) {
                 clock.unsubscribe(plant);
+                spawner.untrack(plant);
                 plant = null;
             }
             emptyLabel.setForeground(color);
             emptyLabel.setText(message);
             cards.show(this, "empty");
-        }
-
-        // Resizes a picture to fit the sprite box and keeps its shape. Returns null if the file was not found.
-        private ImageIcon fit(ImageIcon icon) {
-            if (icon == null || icon.getIconWidth() <= 0) {
-                return null;
-            }
-            double scale = Math.min((double) SPRITE_SIZE / icon.getIconWidth(), (double) SPRITE_SIZE / icon.getIconHeight());
-            int width = Math.max(1, (int) (icon.getIconWidth() * scale));
-            int height = Math.max(1, (int) (icon.getIconHeight() * scale));
-            return new ImageIcon(icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH));
         }
 
         // Shows what the plant reports. The window does not decide anything itself.
@@ -306,9 +336,13 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
                 return;
             }
             boolean ready = plant.isReady();
+            Problem problem = plant.getProblem();
             nameLabel.setText(plant.getName());
             String stage = plant.getStage().getClass().getSimpleName();
-            if (ready) {
+            if (problem != null) {
+                statusLabel.setText(stage + " - " + problem.getName() + "!");
+                statusLabel.setForeground(Theme.BAD);
+            } else if (ready) {
                 statusLabel.setText(stage + " - ready!");
                 statusLabel.setForeground(Theme.GOOD);
             } else if (plant.getWater() < 30) {
@@ -321,11 +355,20 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
             ImageIcon picture = plant.getImageIcon();   // the picture for the plant's current stage
             if (picture != spriteSource) {
                 spriteSource = picture;
-                spriteScaled = fit(picture);
+                spriteScaled = Pictures.fit(picture, SPRITE_SIZE);
             }
             statusLabel.setIcon(spriteScaled);
-            growthBar.setValue(plant.getStageProgress());
-            growthBar.setString("Stage " + plant.getStageProgress() + "%");
+            if (problem != null) {
+                // growth is paused: the bar counts down the time left to cure the problem
+                growthBar.setValue(plant.getProblemTimeLeft());
+                growthBar.setForeground(Theme.BAD);
+                growthBar.setString(problem.getName() + "! " + plant.getProblemTimeLeft() + "% left");
+            } else {
+                growthBar.setValue(plant.getStageProgress());
+                growthBar.setForeground(new Color(0, 160, 60));
+                growthBar.setString("Stage " + plant.getStageProgress() + "%");
+            }
+            itemsButton.setForeground(problem != null ? Theme.BAD : Theme.TEXT);
             waterBar.setValue(plant.getWater());
             waterBar.setString("Water " + plant.getWater());
             waterBar.setForeground(plant.getWater() < 30 ? Color.RED : new Color(70, 130, 230));

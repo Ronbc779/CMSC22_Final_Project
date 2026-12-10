@@ -8,6 +8,7 @@ public class Plant implements TickObserver{
     private PlantImageSet plantImageSet;
     private int growthTime, needWaterTime, elapsedTime, fertilizerBoost = 100;
     private int waterLifeMs = 150000, waterLeftMs = 150000;
+    private int problemTimeLeftMs;
     private boolean isRegrowing, isWatered, isFertilized, hasWeedSpray, hasInsecticide;
     
     //plant type-specific variables 
@@ -25,6 +26,8 @@ public class Plant implements TickObserver{
     String getName(){return plantType;}
     PlantStage getStage(){return plantStage;}
     ImageIcon getImageIcon(){return plantStage.getPlantIcon(plantImageSet);}
+    // the picture of the finished flower, used for harvested flowers in the inventory and in customer orders
+    ImageIcon getFlowerIcon(){return plantImageSet.getFlowering();}
 
     boolean isWatered(){return isWatered;} 
     boolean isFertilized(){return isFertilized;}
@@ -32,8 +35,12 @@ public class Plant implements TickObserver{
     
     float getSellPrice(){return sellingPrice;}
 
-    void getProblem(){}
-    void getProblemTimeLeft(){}
+    Problem getProblem(){return problem;}
+    // how much of the time to cure the problem is left, from 100 down to 0 (0 when there is no problem)
+    int getProblemTimeLeft(){
+        if (problem == null) return 0;
+        return Math.max(0, problemTimeLeftMs * 100 / problem.getTimeLimitMs());
+    }
     void getGrowthTimeMs(){}
 
     int getGrowth(){return growthTime;}
@@ -60,10 +67,22 @@ public class Plant implements TickObserver{
         elapsedTime = 0;
         return true;
     }
-    void setProblem(Problem p){}
+    // a plant can only get a problem while it is growing and does not have one already
+    boolean canGetProblem(){
+        return !isDead() && !isReady() && problem == null;
+    }
+
+    void setProblem(Problem p){
+        if (canGetProblem()){
+            problem = p;
+            problemTimeLeftMs = p.getTimeLimitMs();
+        }
+    }
+
     Problem cure(){
         Problem p = problem;
         problem = null;
+        problemTimeLeftMs = 0;
         return p;
     }
      
@@ -87,12 +106,23 @@ public class Plant implements TickObserver{
         if (problem == null){
             elapsedTime += (int) (deltaMs * fertilizerBoost / 100);
             updateStage();
+        } else {
+            // growth is paused, and a plant that is not cured in time dies
+            problemTimeLeftMs -= (int) deltaMs;
+            if (problemTimeLeftMs <= 0){
+                plantStage = new Dead();
+            }
         }
     }
 
-    // method that fertilizes plant once iff it is still a seed
+    // a plant can be fertilized once, any time before it is ready
+    boolean canFertilize(){
+        return !isDead() && !isReady() && !isFertilized;
+    }
+
+    // method that fertilizes the plant (once). percent 150 means it grows 1.5 times faster
     void boostGrowth(int percent){ 
-        if ((plantStage instanceof Seed) && isFertilized != true ){
+        if (canFertilize()){
             fertilizerBoost = percent;
             isFertilized = true;
         }

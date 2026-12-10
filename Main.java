@@ -50,7 +50,8 @@ public class Main extends JFrame {
         JButton exit = makeButton("Exit", GRAY);
 
         play.addActionListener(e -> startGame());
-        howTo.addActionListener(e -> JOptionPane.showMessageDialog(this, "Buy seeds in the Shop.\nPlant and water them in the Garden.\nHarvest the flowers and drag them onto Customers to sell them.", "How to Play", JOptionPane.INFORMATION_MESSAGE));
+        howTo.addActionListener(e -> JOptionPane.showMessageDialog(this,
+            "Buy seeds in the Shop.\nPlant and water them in the Garden.\nHarvest the flowers and drag them onto Customers to sell them.", "How to Play",JOptionPane.INFORMATION_MESSAGE));
         exit.addActionListener(e -> System.exit(0));
 
         JPanel buttons = new JPanel(new GridLayout(3, 1, 0, 18));
@@ -94,7 +95,9 @@ public class Main extends JFrame {
         CustomerQueue queue = new CustomerQueue(new CustomerFactory(), player, new Random(),
                 new ArrayList<>(shop.getSeedPrices().keySet()));
         clock.subscribe(queue);
-        new GardenWindow(player, clock, inventory).setVisible(true);
+        ProblemSpawner spawner = new ProblemSpawner(new Random(), new Difficulty());   // random insects and weeds
+        clock.subscribe(spawner);
+        new GardenWindow(player, clock, inventory, spawner).setVisible(true);
         new ShopWindow(shop, player, inventory).setVisible(true);
         new CustomerWindow(player, inventory, shop, queue).setVisible(true);
         clock.start();
