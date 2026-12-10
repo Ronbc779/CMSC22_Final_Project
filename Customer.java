@@ -1,12 +1,17 @@
 // Base class for all customers. Each type sets its own patience and payment rules.
+// All times are in game milliseconds (the clock runs 10x faster than real time).
 public abstract class Customer {
+    public static final String HAPPY = "Happy", NEUTRAL = "Neutral", ANGRY = "Angry";   // match the sprite file names
+
     private final String flowerName;
+    private final String characterName;   // which character this is, for example Sunny
     private final int amount;
     private final long patienceMs;
     private long patienceLeftMs;
 
-    protected Customer(String flowerName, int amount, long patienceMs) {
+    protected Customer(String flowerName, int amount, long patienceMs, String characterName) {
         this.flowerName = flowerName;
+        this.characterName = characterName;
         this.amount = amount;
         this.patienceMs = patienceMs;
         this.patienceLeftMs = patienceMs;
@@ -18,6 +23,7 @@ public abstract class Customer {
     public abstract int getReputationPenalty();          // lost when the customer leaves angry (a positive number)
 
     public String getFlowerName() { return flowerName; }
+    public String getCharacterName() { return characterName; }
     public int getAmount() { return amount; }
 
     public void tick(long deltaMs) {
@@ -28,6 +34,18 @@ public abstract class Customer {
         return (int) (patienceLeftMs * 100 / patienceMs);
     }
 
+    // How the customer feels: happy while they have lots of patience, then neutral, then angry
+    public String getMood() {
+        int percent = getPatiencePercent();
+        if (percent > 60) {
+            return HAPPY;
+        }
+        if (percent > 30) {
+            return NEUTRAL;
+        }
+        return ANGRY;
+    }
+
     public boolean isOutOfPatience() {
         return patienceLeftMs <= 0;
     }
@@ -35,8 +53,8 @@ public abstract class Customer {
 
 // Normal patience, normal price
 class RegularCustomer extends Customer {
-    RegularCustomer(String flowerName, int amount) {
-        super(flowerName, amount, 300_000);
+    RegularCustomer(String flowerName, int amount, String characterName) {
+        super(flowerName, amount, 300_000, characterName);
     }
 
     @Override public String getTypeName() { return "Regular"; }
@@ -47,8 +65,8 @@ class RegularCustomer extends Customer {
 
 // Short patience, but pays 50% extra. Bigger reputation gain and loss.
 class PickyCustomer extends Customer {
-    PickyCustomer(String flowerName, int amount) {
-        super(flowerName, amount, 180_000);
+    PickyCustomer(String flowerName, int amount, String characterName) {
+        super(flowerName, amount, 180_000, characterName);
     }
 
     @Override public String getTypeName() { return "Picky"; }
@@ -59,8 +77,8 @@ class PickyCustomer extends Customer {
 
 // Wants several flowers and waits longer, but pays 10% less per flower
 class BulkCustomer extends Customer {
-    BulkCustomer(String flowerName, int amount) {
-        super(flowerName, amount, 450_000);
+    BulkCustomer(String flowerName, int amount, String characterName) {
+        super(flowerName, amount, 450_000, characterName);
     }
 
     @Override public String getTypeName() { return "Bulk"; }

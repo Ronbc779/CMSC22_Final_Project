@@ -5,6 +5,9 @@ import java.util.Random;
 // What can be created depends on how long the game has been running (see Difficulty).
 // The Random is passed in, so tests can use a seeded one.
 public class CustomerFactory {
+    // The characters. Each one needs 3 pictures in the customerSprites folder
+    private static final String[] CHARACTERS = {"Sunny", "Palmer", "HughFungus"};
+
     private final Difficulty difficulty;
 
     public CustomerFactory() {
@@ -18,16 +21,17 @@ public class CustomerFactory {
     public Customer createRandom(Random rng, long gameTimeMs, List<String> availableFlowers) {
         List<String> flowers = difficulty.getFlowers(gameTimeMs, availableFlowers);
         String flower = flowers.get(rng.nextInt(flowers.size()));
+        String character = CHARACTERS[rng.nextInt(CHARACTERS.length)];
 
         int roll = rng.nextInt(100);
         if (difficulty.isBulkUnlocked(gameTimeMs) && roll < 15) {          // 15% once Bulk customers are unlocked
             int min = difficulty.getBulkMin();
             int max = difficulty.getBulkMax(gameTimeMs);
-            return new BulkCustomer(flower, min + rng.nextInt(max - min + 1));
+            return new BulkCustomer(flower, min + rng.nextInt(max - min + 1), character);
         }
         if (difficulty.isPickyUnlocked(gameTimeMs) && roll >= 15 && roll < 40) {   // 25% once Picky customers are unlocked
-            return new PickyCustomer(flower, 1 + rng.nextInt(difficulty.getPickyMax(gameTimeMs)));
+            return new PickyCustomer(flower, 1 + rng.nextInt(difficulty.getPickyMax(gameTimeMs)), character);
         }
-        return new RegularCustomer(flower, 1 + rng.nextInt(difficulty.getRegularMax(gameTimeMs)));
+        return new RegularCustomer(flower, 1 + rng.nextInt(difficulty.getRegularMax(gameTimeMs)), character);
     }
 }

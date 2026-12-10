@@ -26,6 +26,8 @@ import javax.swing.TransferHandler;
 // Left half: up to 3 customers. Right half: the inventory (harvested flowers).
 // Drag a flower from the inventory onto a customer to sell it.
 public class CustomerWindow extends JFrame implements ChangeObserver {
+    private static final int FACE_SIZE = 64;   // size of a customer's picture
+
     private final Player player;
     private final Inventory inventory;
     private final Shop shop;
@@ -86,7 +88,7 @@ public class CustomerWindow extends JFrame implements ChangeObserver {
 
         changed();
         refreshCustomers();
-        setSize(560, 420);
+        setSize(560, 460);
         setLocation(750, 450);
     }
 
@@ -94,7 +96,7 @@ public class CustomerWindow extends JFrame implements ChangeObserver {
     @Override
     public void changed() {
         moneyLabel.setText("Money: " + player.getMoney());
-        reputationLabel.setText("Reputation: " + player.getReputation());
+        reputationLabel.setText("Reputation: " + player.getReputation() + "/" + GameManager.WIN_REPUTATION);
         syncFlowerList();
     }
 
@@ -185,6 +187,7 @@ public class CustomerWindow extends JFrame implements ChangeObserver {
         private final JLabel titleLabel = new JLabel("", SwingConstants.CENTER);
         private final JLabel infoLabel = new JLabel("", SwingConstants.CENTER);
         private final JProgressBar patienceBar = new JProgressBar(0, 100);
+        private String shownMood = null;   // the mood whose picture is showing now
 
         CustomerCard() {
             setLayout(new BorderLayout(3, 3));
@@ -213,28 +216,43 @@ public class CustomerWindow extends JFrame implements ChangeObserver {
                     }
                 }
             });
-            showCustomer(null);
+            showEmpty();   // every slot starts out empty
+        }
+
+        // What an empty slot looks like
+        private void showEmpty() {
+            titleLabel.setText("Waiting for customers...");
+            titleLabel.setForeground(Color.GRAY);
+            infoLabel.setText(" ");
+            infoLabel.setIcon(null);
+            setBorder(BorderFactory.createDashedBorder(Color.LIGHT_GRAY));
         }
 
         // Called whenever the queue changes (every clock tick)
         void showCustomer(Customer c) {
             if (c != customer) {   // a different customer: set up the texts once
                 customer = c;
+                shownMood = null;
                 if (c == null) {
-                    titleLabel.setText("Waiting for customers...");
-                    titleLabel.setForeground(Color.GRAY);
-                    infoLabel.setText(" ");
-                    setBorder(BorderFactory.createDashedBorder(Color.LIGHT_GRAY));
+                    showEmpty();
                 } else {
                     int payment = c.computePayment(shop.getUnitPrice(c.getFlowerName()));
-                    titleLabel.setText(c.getTypeName() + " customer");
+                    titleLabel.setText(c.getCharacterName() + " (" + c.getTypeName() + ")");
                     titleLabel.setForeground(Theme.TEXT);
-                    infoLabel.setText("<html><center>Wants " + c.getAmount() + " " + c.getFlowerName() + "<br>Pays " + payment + "</center></html>");
+                    infoLabel.setText("<html><center>Wants " + c.getAmount() + " " + c.getFlowerName()
+                            + "<br>Pays " + payment + "</center></html>");
+                    infoLabel.setIconTextGap(12);
                     setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2));
                 }
             }
             patienceBar.setVisible(c != null);
             if (c != null) {
+                // The face changes with the customer's mood: happy, then neutral, then angry
+                String mood = c.getMood();
+                if (!mood.equals(shownMood)) {
+                    shownMood = mood;
+                    infoLabel.setIcon(CustomerSprites.getInstance().get(c.getCharacterName(), mood, FACE_SIZE));
+                }
                 int percent = c.getPatiencePercent();
                 patienceBar.setValue(percent);
                 patienceBar.setString("Patience " + percent + "%");
