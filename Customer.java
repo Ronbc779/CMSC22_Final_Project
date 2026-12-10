@@ -63,6 +63,7 @@ class RegularCustomer extends Customer {
     @Override public int getReputationPenalty() { return 2; }
 }
 
+// Karen archetype god save your soul na lng 
 // Short patience, but pays 50% extra. Bigger reputation gain and loss.
 class PickyCustomer extends Customer {
     PickyCustomer(String flowerName, int amount, String characterName) {
