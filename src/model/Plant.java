@@ -1,3 +1,5 @@
+package model;
+
 import javax.swing.ImageIcon;
 
 public class Plant implements TickObserver {
@@ -11,58 +13,53 @@ public class Plant implements TickObserver {
     private int problemTimeLeftMs;
     private boolean isRegrowing, isWatered, isFertilized;
 
-    // Plant type-specific builder
-    static class Builder {
+    public static class Builder {
         Plant plant = new Plant();
-        Builder PlantName(String plantType) { plant.plantType = plantType; return this; }
-        Builder GrowthTime(int growthTime) { plant.growthTime = growthTime; return this; }
-        Builder sellingPrice(float sellingPrice) { plant.sellingPrice = sellingPrice; return this; }
-        Builder isRegrowing() { plant.isRegrowing = true; return this; }
-        Builder WaterLife(int ms) { plant.waterLifeMs = ms; plant.waterLeftMs = ms; return this; }
-        Builder plantImageSet(PlantImageSet imageSet) { plant.plantImageSet = imageSet; return this; }
-        Plant build() { return plant; }
+        public Builder PlantName(String plantType) { plant.plantType = plantType; return this; }
+        public Builder GrowthTime(int growthTime) { plant.growthTime = growthTime; return this; }
+        public Builder sellingPrice(float sellingPrice) { plant.sellingPrice = sellingPrice; return this; }
+        public Builder isRegrowing() { plant.isRegrowing = true; return this; }
+        public Builder WaterLife(int ms) { plant.waterLifeMs = ms; plant.waterLeftMs = ms; return this; }
+        public Builder plantImageSet(PlantImageSet imageSet) { plant.plantImageSet = imageSet; return this; }
+        public Plant build() { return plant; }
     }
 
-    // Getters
-    String getName() { return plantType; }
-    PlantStage getStage() { return plantStage; }
-    ImageIcon getImageIcon() { return plantStage.getPlantIcon(plantImageSet); }
-    ImageIcon getFlowerIcon() { return plantImageSet.getFlowering(); }
+    public String getName() { return plantType; }
+    public PlantStage getStage() { return plantStage; }
+    public ImageIcon getImageIcon() { return plantStage.getPlantIcon(plantImageSet); }
+    public ImageIcon getFlowerIcon() { return plantImageSet.getFlowering(); }
 
-    boolean isWatered() { return isWatered; }
-    boolean isFertilized() { return isFertilized; }
-    boolean isDead() { return plantStage instanceof Dead; }
+    public boolean isWatered() { return isWatered; }
+    public boolean isFertilized() { return isFertilized; }
+    public boolean isDead() { return plantStage instanceof Dead; }
 
-    float getSellPrice() { return sellingPrice; }
+    public float getSellPrice() { return sellingPrice; }
 
-    Problem getProblem() { return problem; }
+    public Problem getProblem() { return problem; }
 
-    // Percentage of cure time remaining (100 down to 0; 0 when healthy)
-    int getProblemTimeLeft() {
+    public int getProblemTimeLeft() {
         if (problem == null) return 0;
         return Math.max(0, problemTimeLeftMs * 100 / problem.getTimeLimitMs());
     }
 
-    int getGrowth() { return growthTime; }
-    int getWater() { return waterLifeMs == 0 ? 0 : waterLeftMs * 100 / waterLifeMs; }
+    public int getGrowth() { return growthTime; }
+    public int getWater() { return waterLifeMs == 0 ? 0 : waterLeftMs * 100 / waterLifeMs; }
 
-    int getStageProgress() {
+    public int getStageProgress() {
         if (isReady()) return 100;
         return growthTime == 0 ? 0 : Math.min(100, elapsedTime * 100 / growthTime);
     }
 
-    // Setters & Actions
-    void water() {
+    public void water() {
         isWatered = true;
         waterLeftMs = waterLifeMs;
     }
 
-    boolean isReady() {
+    public boolean isReady() {
         return plantStage instanceof Flowering;
     }
 
-    // Harvests a ready plant. Returns true if it stays in the plot to regrow (e.g., Cactus).
-    boolean harvest() {
+    public boolean harvest() {
         if (!isReady() || !isRegrowing) {
             return false;
         }
@@ -71,25 +68,25 @@ public class Plant implements TickObserver {
         return true;
     }
 
-    boolean canGetProblem() {
+    public boolean canGetProblem() {
         return !isDead() && !isReady() && problem == null;
     }
 
-    void setProblem(Problem p) {
+    public void setProblem(Problem p) {
         if (canGetProblem()) {
             problem = p;
             problemTimeLeftMs = p.getTimeLimitMs();
         }
     }
 
-    Problem cure() {
+    public Problem cure() {
         Problem p = problem;
         problem = null;
         problemTimeLeftMs = 0;
         return p;
     }
 
-    void updateStage() {
+    public void updateStage() {
         if (elapsedTime >= growthTime && problem == null) {
             plantStage = plantStage.nextStage(isRegrowing);
             elapsedTime = 0;
@@ -116,11 +113,11 @@ public class Plant implements TickObserver {
         }
     }
 
-    boolean canFertilize() {
+    public boolean canFertilize() {
         return !isDead() && !isReady() && !isFertilized;
     }
 
-    void boostGrowth(int percent) {
+    public void boostGrowth(int percent) {
         if (canFertilize()) {
             fertilizerBoost = percent;
             isFertilized = true;

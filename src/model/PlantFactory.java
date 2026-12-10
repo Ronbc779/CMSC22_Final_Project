@@ -1,3 +1,4 @@
+package model;
 public class PlantFactory {
 
     // Creates a plant from its type name, so other classes never call the Builder directly.

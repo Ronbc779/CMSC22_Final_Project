@@ -1,15 +1,20 @@
-// Something the player can use on a plant. The window never checks which item it is:
-// it only asks canUse() and calls use(), so a new item is a new class and no change to the window.
+package model;
+
+import java.util.List;
+
 public interface CareItem {
-    String getName();              // the name used in the Shop and the Inventory
-    String getDescription();       // a short hint for the player
-    boolean canUse(Plant plant);   // the conditions: when can this item be used?
-    String use(Plant plant);       // does the effect and returns a message for the player
+    String getName();
+    String getDescription();
+    boolean canUse(Plant plant);
+    String use(Plant plant);
+
+    static List<CareItem> allItems() {
+        return List.of(new Fertilizer(), new Insecticide(), new WeedSpray());
+    }
 }
 
-// Makes a growing plant grow faster. It works once per plant, any time before the plant is ready.
 class Fertilizer implements CareItem {
-    private static final int BOOST_PERCENT = 150;   // 150 means the plant grows 1.5 times faster
+    private static final int BOOST_PERCENT = 150;
 
     public String getName() { return "Fertilizer"; }
     public String getDescription() { return "A growing plant grows 50% faster (once per plant)"; }
@@ -20,7 +25,6 @@ class Fertilizer implements CareItem {
     }
 }
 
-// Cures insects. It can only be used on a plant that has insects.
 class Insecticide implements CareItem {
     public String getName() { return "Insecticide"; }
     public String getDescription() { return "Cures a plant that has insects"; }
@@ -31,7 +35,6 @@ class Insecticide implements CareItem {
     }
 }
 
-// Cures weeds. It can only be used on a plant that has weeds.
 class WeedSpray implements CareItem {
     public String getName() { return "Weed Spray"; }
     public String getDescription() { return "Cures a plant that has weeds"; }

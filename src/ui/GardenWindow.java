@@ -1,3 +1,4 @@
+package ui;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -18,6 +19,7 @@ import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
+import model.*;
 
 public class GardenWindow extends JFrame implements ChangeObserver, TickObserver {
     private static final int WATER_COST = 5;
@@ -31,7 +33,7 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
     private final PlantFactory plantFactory = new PlantFactory();
     private final ProblemSpawner spawner;
     // The items the player can use on plants. To add an item, add one line here (and sell it in the Shop).
-    private final List<CareItem> careItems = List.of(new Fertilizer(), new Insecticide(), new WeedSpray());
+    private final List<CareItem> careItems = CareItem.allItems();
     private final JLabel moneyLabel = new JLabel();
     private final JLabel reputationLabel = new JLabel();
     private final JLabel messageLabel = new JLabel();

@@ -1,3 +1,4 @@
+package model;
 import javax.swing.ImageIcon;
 
 public interface PlantImageSet {

@@ -1,7 +1,8 @@
+package model;
+
 import java.util.List;
 import java.util.Random;
 
-// Standalone test suite covering plant lifecycle, care items, economy, customers, and win/loss logic.
 public class GameTest {
     private static int passed = 0;
     private static int failed = 0;
@@ -26,12 +27,11 @@ public class GameTest {
 
     private static void testPlantLifecycleAndHarvest() {
         PlantFactory factory = new PlantFactory();
-        Plant tulip = factory.create("Tulip"); // GrowthTime = 40,000 ms per stage, WaterLife = 100,000 ms
+        Plant tulip = factory.create("Tulip");
 
         assertEquals("Seed", tulip.getStage().getClass().getSimpleName(), "Tulip starts as Seed");
         assertTrue(!tulip.isReady(), "Seed is not ready to harvest");
 
-        // Advance 4 stages (Seed -> Bud -> Sprout -> Adult -> Flowering), watering between stages
         tulip.update(40_000);
         assertEquals("Bud", tulip.getStage().getClass().getSimpleName(), "Tulip advances to Bud");
 
@@ -51,7 +51,7 @@ public class GameTest {
     }
 
     private static void testRegrowingCactus() {
-        Plant cactus = new PlantFactory().create("Cactus"); // GrowthTime = 100,000 ms, WaterLife = 300,000 ms
+        Plant cactus = new PlantFactory().create("Cactus");
         for (int i = 0; i < 4; i++) {
             cactus.water();
             cactus.update(100_000);
@@ -63,7 +63,7 @@ public class GameTest {
     }
 
     private static void testWaterWilting() {
-        Plant tulip = new PlantFactory().create("Tulip"); // WaterLife = 100,000 ms
+        Plant tulip = new PlantFactory().create("Tulip");
         tulip.update(100_000);
         assertTrue(tulip.isDead(), "Plant dies when water reaches 0");
         assertTrue(!tulip.canFertilize(), "Dead plant cannot be fertilized");
@@ -71,7 +71,7 @@ public class GameTest {
     }
 
     private static void testProblemsAndCareItems() {
-        Plant rose = new PlantFactory().create("Rose"); // GrowthTime = 60,000 ms
+        Plant rose = new PlantFactory().create("Rose");
         CareItem insecticide = new Insecticide();
         CareItem weedSpray = new WeedSpray();
 
@@ -80,7 +80,6 @@ public class GameTest {
         assertTrue(insecticide.canUse(rose), "Can use Insecticide on plant with Insects");
         assertTrue(!weedSpray.canUse(rose), "Cannot use Weed Spray on Insects");
 
-        // Growth pauses while problem is active
         rose.update(30_000);
         assertEquals(0, rose.getStageProgress(), "Growth is paused while plant has Insects");
 
@@ -90,7 +89,6 @@ public class GameTest {
         rose.update(30_000);
         assertEquals(50, rose.getStageProgress(), "Growth resumes after curing problem");
 
-        // Uncured weeds kill the plant after 200,000 ms
         rose.water();
         rose.setProblem(new Weeds());
         rose.update(200_000);
@@ -98,20 +96,19 @@ public class GameTest {
     }
 
     private static void testFertilizerBoost() {
-        Plant tulip = new PlantFactory().create("Tulip"); // GrowthTime = 40,000 ms
+        Plant tulip = new PlantFactory().create("Tulip");
         CareItem fertilizer = new Fertilizer();
 
         assertTrue(fertilizer.canUse(tulip), "Growing plant can be fertilized");
         fertilizer.use(tulip);
         assertTrue(!fertilizer.canUse(tulip), "Plant cannot be fertilized twice");
 
-        // 150% speed means 27,000 ms * 1.5 = 40,500 ms >= 40,000 ms -> advances stage in one tick
         tulip.update(27_000);
         assertEquals("Bud", tulip.getStage().getClass().getSimpleName(), "Fertilizer boosts growth speed by 50%");
     }
 
     private static void testShopAndInventory() {
-        Player player = new Player(); // Starts with 100 money
+        Player player = new Player();
         Inventory inventory = new Inventory();
         Shop shop = new Shop(player, inventory);
 
@@ -122,9 +119,8 @@ public class GameTest {
         assertTrue(!shop.buySeed("Poppy"), "Player cannot buy Poppy seed (100) with 80 money");
         assertEquals(80, player.getMoney(), "Failed purchase leaves money unchanged");
 
-        // Test selling flowers to customer
         inventory.addFlower("Rose", 2);
-        Customer picky = new PickyCustomer("Rose", 2, "Sunny"); // Rose unit price = 60 -> 2 * 60 * 1.5 = 180
+        Customer picky = new PickyCustomer("Rose", 2, "Sunny");
         int payout = shop.sellTo(picky);
         assertEquals(180, payout, "PickyCustomer pays 1.5x unit price");
         assertEquals(260, player.getMoney(), "Payout added to player money");
@@ -140,16 +136,15 @@ public class GameTest {
         assertEquals(144, bulk.computePayment(40), "BulkCustomer pays 0.9x");
 
         assertEquals("Happy", regular.getMood(), "Customer starts Happy");
-        regular.tick(150_000); // 50% patience left
+        regular.tick(150_000);
         assertEquals("Neutral", regular.getMood(), "Customer turns Neutral at 50% patience");
-        regular.tick(150_000); // 0% patience left
+        regular.tick(150_000);
         assertEquals("Angry", regular.getMood(), "Customer turns Angry at 0% patience");
         assertTrue(regular.isOutOfPatience(), "Customer is out of patience at 0 ms");
 
-        // Verify CustomerQueue deducts reputation when a customer leaves angry
         Player player = new Player();
         CustomerQueue queue = new CustomerQueue(new CustomerFactory(), player, new Random(42), List.of("Tulip"));
-        queue.update(250_000); // First arrival spawns
+        queue.update(250_000);
         assertEquals(1, queue.getCustomers().size(), "First customer arrives after initial delay");
     }
 
@@ -161,7 +156,7 @@ public class GameTest {
         winManager.setGameOverListener(won -> result[0] = won);
 
         winClock.start();
-        winPlayer.changeReputation(50); // 50 + 50 = 100 -> Win
+        winPlayer.changeReputation(50);
         assertTrue(winManager.isOver(), "Game ends when reputation reaches 100");
         assertTrue(Boolean.TRUE.equals(result[0]), "GameManager reports win = true");
         assertTrue(!winClock.isRunning(), "Clock stops when game ends");
@@ -172,12 +167,10 @@ public class GameTest {
         final Boolean[] loseResult = {null};
         loseManager.setGameOverListener(won -> loseResult[0] = won);
 
-        losePlayer.changeReputation(-50); // 50 - 50 = 0 -> Lose
+        losePlayer.changeReputation(-50);
         assertTrue(loseManager.isOver(), "Game ends when reputation hits 0");
         assertTrue(Boolean.FALSE.equals(loseResult[0]), "GameManager reports win = false");
     }
-
-    // ---------- Minimal Assertion Helpers ----------
 
     private static void assertTrue(boolean condition, String label) {
         if (condition) {

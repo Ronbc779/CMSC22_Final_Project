@@ -1,22 +1,22 @@
-// Decides when the game is won or lost. It only looks at the player's reputation.
+package model;
+
 public class GameManager implements ChangeObserver, TickObserver {
-    public static final int WIN_REPUTATION = 100;   // reach this reputation to win
-    public static final int LOSE_REPUTATION = 0;    // fall to this reputation and the game is lost
+    public static final int WIN_REPUTATION = 100;
+    public static final int LOSE_REPUTATION = 0;
 
     private final Player player;
     private final GameClock clock;
     private GameOverListener listener = won -> { };
-    private long playedMs = 0;                       // real time played, in milliseconds
+    private long playedMs = 0;
     private boolean over = false;
 
     public GameManager(Player player, GameClock clock) {
         this.player = player;
         this.clock = clock;
-        player.subscribe(this);   // changed() runs whenever the player's money or reputation changes
-        clock.subscribe(this);    // update() runs on every clock tick
+        player.subscribe(this);
+        clock.subscribe(this);
     }
 
-    // Whoever starts the game says what happens when it ends (for example, show the end screen)
     public void setGameOverListener(GameOverListener listener) {
         this.listener = listener;
     }
@@ -33,7 +33,6 @@ public class GameManager implements ChangeObserver, TickObserver {
         }
     }
 
-    // Counts how long the player has played (the clock runs faster than real time, so divide by its speed)
     @Override
     public void update(long deltaMs) {
         playedMs += deltaMs / clock.getSpeed();
@@ -49,11 +48,7 @@ public class GameManager implements ChangeObserver, TickObserver {
 
     private void finish(boolean won) {
         over = true;
-        clock.stop();              // plants stop growing and customers stop arriving
+        clock.stop();
         listener.gameOver(won);
     }
-}
-
-interface GameOverListener {
-    void gameOver(boolean won);
 }

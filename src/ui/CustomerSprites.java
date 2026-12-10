@@ -1,3 +1,5 @@
+package ui;
+import model.*;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.ImageIcon;

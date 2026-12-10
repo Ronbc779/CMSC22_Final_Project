@@ -1,3 +1,4 @@
+package model;
 // Base class for all customers. Each type sets its own patience and payment rules.
 // All times are in game milliseconds (the clock runs 10x faster than real time).
 public abstract class Customer {
