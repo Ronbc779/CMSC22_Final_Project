@@ -84,7 +84,7 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
     @Override
     public void changed() {
         moneyLabel.setText("Money: " + player.getMoney());
-        reputationLabel.setText("Reputation: " + player.getReputation());
+        reputationLabel.setText("Reputation: " + player.getReputation() + "/" + GameManager.WIN_REPUTATION);
 
         StringBuilder text = new StringBuilder("<html>Flowers:");
         for (Map.Entry<String, Integer> flower : inventory.getFlowers().entrySet()) {
