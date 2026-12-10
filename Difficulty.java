@@ -21,7 +21,9 @@ public class Difficulty {
         // add a line here (a flower that is missing from this list is never ordered).
         flowerUnlocks.put("Tulip", 0L);
         flowerUnlocks.put("Rose", 1 * REAL_MINUTE);
-        flowerUnlocks.put("Sunflower", 3 * REAL_MINUTE);
+        flowerUnlocks.put("Sunflower", 2 * REAL_MINUTE);
+        flowerUnlocks.put("Cactus", 3 * REAL_MINUTE);
+        flowerUnlocks.put("Poppy", 4 * REAL_MINUTE);
     }
 
     // 0 at the start, then 1, 2, 3... as time passes
