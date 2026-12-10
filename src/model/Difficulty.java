@@ -13,7 +13,7 @@ public class Difficulty {
     private static final long PICKY_FROM = 2 * REAL_MINUTE;     // Picky customers start to appear
     private static final long BULK_FROM = 4 * REAL_MINUTE;      // Bulk customers start to appear
     private static final long LEVEL_LENGTH = 2 * REAL_MINUTE;   // every 2 real minutes the orders get bigger
-    private static final long PROBLEMS_FROM = 1 * REAL_MINUTE;  // plants start getting insects and weeds
+    private static final long PROBLEMS_FROM = 2 * REAL_MINUTE;  // plants start getting insects and weeds
 
     private final Map<String, Long> flowerUnlocks = new LinkedHashMap<>();
 
@@ -60,7 +60,7 @@ public class Difficulty {
         if (gameTimeMs < PROBLEMS_FROM) {
             return 0;
         }
-        return Math.max(120_000, 300_000 - 30_000L * getLevel(gameTimeMs));
+        return Math.max(250_000, 600_000 - 50_000L * getLevel(gameTimeMs));
     }
 
     // The biggest order each customer type can make at this time
