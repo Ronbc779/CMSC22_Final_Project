@@ -20,7 +20,7 @@ import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
 
 public class GardenWindow extends JFrame implements ChangeObserver, TickObserver {
-    private static final int WATER_COST = 10;
+    private static final int WATER_COST = 5;
     private static final int PLOT_HEIGHT = 200;   // each plot is 175 wide and 200 tall
     private static final int SPRITE_SIZE = 72;   // pictures are fitted into a box this big (in pixels)
     private static final ImageIcon EMPTY_POT = new ImageIcon("sprites/empty_pot.png");
