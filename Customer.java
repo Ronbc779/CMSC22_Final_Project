@@ -67,7 +67,7 @@ class RegularCustomer extends Customer {
 // Short patience, but pays 50% extra. Bigger reputation gain and loss.
 class PickyCustomer extends Customer {
     PickyCustomer(String flowerName, int amount, String characterName) {
-        super(flowerName, amount, 180_000, characterName);
+        super(flowerName, amount, 120_000, characterName);
     }
 
     @Override public String getTypeName() { return "Picky"; }
