@@ -8,7 +8,7 @@ public class Plant implements TickObserver {
     private String plantType;
     private PlantStage plantStage = new Seed();
     private PlantImageSet plantImageSet;
-    private int growthTime, elapsedTime, fertilizerBoost = 100;
+    private int growthTime, elapsedTime, fertilizerBoost = 100, harvestYield = 1;
     private int waterLifeMs = 150000, waterLeftMs = 150000;
     private int problemTimeLeftMs;
     private boolean isRegrowing, isWatered, isFertilized;
@@ -21,6 +21,7 @@ public class Plant implements TickObserver {
         public Builder isRegrowing() { plant.isRegrowing = true; return this; }
         public Builder WaterLife(int ms) { plant.waterLifeMs = ms; plant.waterLeftMs = ms; return this; }
         public Builder plantImageSet(PlantImageSet imageSet) { plant.plantImageSet = imageSet; return this; }
+        public Builder harvestYield(int yield) { plant.harvestYield = yield; return this; }
         public Plant build() { return plant; }
     }
 
@@ -49,6 +50,8 @@ public class Plant implements TickObserver {
         if (isReady()) return 100;
         return growthTime == 0 ? 0 : Math.min(100, elapsedTime * 100 / growthTime);
     }
+
+    public int getHarvestYield() { return harvestYield; }
 
     public void water() {
         isWatered = true;

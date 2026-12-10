@@ -39,7 +39,9 @@ public class PlantFactory {
                 builder
                 .GrowthTime(125000)
                 .WaterLife(450000)
-                .sellingPrice(180)
+                .sellingPrice(100)
+                .harvestYield(2)
+                .isRegrowing()
                 .plantImageSet(PoppyImageSet.getInstance());
                 break;
             default:

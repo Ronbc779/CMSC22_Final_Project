@@ -309,12 +309,15 @@ public class GardenWindow extends JFrame implements ChangeObserver, TickObserver
         // A plant that regrows (the cactus) stays in the plot until the player removes it.
         private void harvest() {
             if (plant != null && plant.isReady()) {
-                inventory.addFlower(plant.getName(), 1);
+                int yield = plant.getHarvestYield();
+                String name = plant.getName();
+                inventory.addFlower(name, yield);
+                String qtyText = yield > 1 ? yield + " " + name : name;
                 if (plant.harvest()) {
-                    showMessage("Harvested " + plant.getName() + "! It will grow back.", Theme.GOOD);
+                    showMessage("Harvested " + qtyText + "! It will grow back.", Theme.GOOD);
                     refresh();
                 } else {
-                    showMessage("Harvested " + plant.getName() + "!", Theme.GOOD);
+                    showMessage("Harvested " + qtyText + "!", Theme.GOOD);
                     clear(emptyText(), Theme.TEXT);
                 }
             }
