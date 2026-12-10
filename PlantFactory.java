@@ -9,36 +9,36 @@ public class PlantFactory {
                 builder
                 .GrowthTime(60000)
                 .WaterLife(150000)
-                .sellingPrice(40)
+                .sellingPrice(60)
                 .plantImageSet(RoseImageSet.getInstance());
                 break;
             case "Sunflower":
                 builder
                 .GrowthTime(90000)
                 .WaterLife(200000)
-                .sellingPrice(60)
+                .sellingPrice(75)
                 .plantImageSet(SunflowerImageSet.getInstance());
                 break;
             case "Tulip":
                 builder
                 .GrowthTime(40000)
                 .WaterLife(100000)
-                .sellingPrice(20)
+                .sellingPrice(40)
                 .plantImageSet(TulipImageSet.getInstance());
                 break;
             case "Cactus":
                 builder
-                .GrowthTime(40000)
-                .WaterLife(100000)
-                .sellingPrice(20)
+                .GrowthTime(100000)
+                .WaterLife(300000)
+                .sellingPrice(40)
                 .isRegrowing()
                 .plantImageSet(CactusImageSet.getInstance());
                 break;
             case "Poppy":
                 builder
-                .GrowthTime(40000)
-                .WaterLife(100000)
-                .sellingPrice(20)
+                .GrowthTime(125000)
+                .WaterLife(450000)
+                .sellingPrice(100)
                 .plantImageSet(PoppyImageSet.getInstance());
                 break;
             default:
