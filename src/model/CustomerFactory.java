@@ -7,7 +7,7 @@ import java.util.Random;
 // The Random is passed in, so tests can use a seeded one.
 public class CustomerFactory {
     // The characters. Each one needs 3 pictures in the customerSprites folder
-    private static final String[] CHARACTERS = {"Sunny", "Palmer", "HughFungus"};
+    private static final String[] CHARACTERS = {"Sunny", "Palmer", "HughFungus", "Hugh2", "Hugh3", "Belle", "Grassy", "Posy", "Nara"};
 
     private final Difficulty difficulty;
 
