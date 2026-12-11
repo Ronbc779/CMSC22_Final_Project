@@ -61,7 +61,7 @@ class RegularCustomer extends Customer {
     @Override public String getTypeName() { return "Regular"; }
     @Override public int computePayment(int unitPrice) { return unitPrice * getAmount(); }
     @Override public int getReputationReward() { return 3; }
-    @Override public int getReputationPenalty() { return 4; }
+    @Override public int getReputationPenalty() { return 2; }
 }
 
 // Karen archetype god save your soul na lng 
@@ -74,7 +74,7 @@ class PickyCustomer extends Customer {
     @Override public String getTypeName() { return "Picky"; }
     @Override public int computePayment(int unitPrice) { return Math.round(unitPrice * getAmount() * 1.5f); }
     @Override public int getReputationReward() { return 5; }
-    @Override public int getReputationPenalty() { return 10; }
+    @Override public int getReputationPenalty() { return 7; }
 }
 
 // Wants several flowers and waits longer, but pays 10% less per flower
@@ -86,5 +86,5 @@ class BulkCustomer extends Customer {
     @Override public String getTypeName() { return "Bulk"; }
     @Override public int computePayment(int unitPrice) { return Math.round(unitPrice * getAmount() * 0.9f); }
     @Override public int getReputationReward() { return 8; }
-    @Override public int getReputationPenalty() { return 7; }
+    @Override public int getReputationPenalty() { return 4; }
 }
